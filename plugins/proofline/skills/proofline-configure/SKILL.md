@@ -41,8 +41,9 @@ approved the sign-in, and signing out of that browser session ends its authority
 
 ## Read and explain
 
-1. Choose what to read. For the checkout's repository, read `owner/name` from
-   `git remote get-url origin`. Call `get_configuration` with no argument for the
+1. Read the host and full repository path, including any subgroups, from
+   `git remote get-url origin`. Confirm that the selected organization is the
+   one authorized for that host. Call `get_configuration` with no argument for the
    organization, with `environment_id` for one environment, or with `repository`
    for one repository.
 2. Explain each entry in `problems` in plain words, using the `detail`, `gap`,

@@ -6,7 +6,9 @@ allowed-tools: Bash(git remote get-url:*), mcp__plugin_proofline_proofline__get_
 
 # Proofline review guidance
 
-1. Find the repository as `owner/name` from `git remote get-url origin`.
+1. Read the host and full repository path from `git remote get-url origin`.
+   Keep all subgroup segments. Use the Proofline organization authorized for
+   that host. If the organization is unclear, confirm it before continuing.
 2. Call `get_review_guidance` with that repository. It needs the `guidance:read`
    scope. If it is refused for scope, ask the person to run
    `proofline login --scope reviews:read --scope findings:read --scope reviews:request --scope guidance:read`.

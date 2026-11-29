@@ -42,8 +42,10 @@ Do not run login for the person. The organization's API token policy must allow
 the scopes; only its owner can repair a policy refusal under Settings › API tokens
 › Policy. Signing out of the approving browser session ends setup authority;
 renew it by signing in and approving a new CLI sign-in, not by retrying a write.
-Take the checkout's repository from `git remote get-url origin` and resolve a
-citation's exact commit with Git. Never send credentials from a remote URL.
+Read the host and full repository path from `git remote get-url origin`. Keep
+each subgroup and confirm the authorized organization matches the host before
+selecting the repository. Resolve a citation's exact commit with Git. Never
+send credentials from a remote URL.
 
 ## Follow the current step
 
