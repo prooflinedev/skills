@@ -15,6 +15,22 @@ through the tools below, every time. Never type a setting's operation name from
 memory or from an earlier session: the catalog changes, and only its own answers
 are current.
 
+## Without the Proofline tools
+
+When the Proofline tools are not available in this session, for example because
+this skill was installed alone or the CLI installer ran in this session, run
+`proofline setup guide` and follow its commands. Each command calls the hosted
+tool of the same name, so the configuration work continues here without a restart. Where this
+skill names a tool, run the command the guide lists beside it. The sign-in below
+applies unchanged.
+
+When `proofline` is not on `PATH` and the installer printed no full path, ask the
+person to install the CLI with this command, then run the guide:
+
+```sh
+curl -fsSL https://proofline.sh/cli | sh
+```
+
 ## Sign-in
 
 The tools need a CLI sign-in with these permissions:
@@ -56,8 +72,9 @@ approved the sign-in, and signing out of that browser session ends its authority
      problem's own fields. Change no Proofline setting for that problem.
    - `CLOUD_ACCOUNT`: name the cloud-account step and the account administrator
      who can take it. Change no Proofline setting for that problem.
-   - `CONSOLE`: name the console page or action the problem supplies. If it names
-     no page, say that the step needs the console without inventing a link.
+   - `CONSOLE`: name the console page or action the problem supplies, and give
+     any URL it supplies as a full URL on its own line. If it names no page, say
+     that the step needs the console without inventing a link.
    - `WAITING_ON_PROOFLINE`: say Proofline is still working, propose nothing, and
      read again when the person asks. Do not assign the running step to a person.
    For a missing or unknown clearance, explain the problem from its own fields,
@@ -110,9 +127,10 @@ revisions, request IDs, blocker codes or tool names to the person.
    `expected_revision` from step 2, a new random UUID as `request_id` and
    `cited_files`. Reuse a `request_id` only to retry the same call.
 7. Act on the result:
-   - With `approval_url`, the setting is sensitive. Give the person the link. An
-     organization administrator approves it there in a browser signed in within the
-     last 24 hours, and nothing changes before that. Never call `apply_change` for
+   - With `approval_url`, the setting is sensitive. Give the person the link as a
+     full URL on its own line, never inside a sentence. An organization
+     administrator approves it there in a browser signed in within the last 24
+     hours, and nothing changes before that. Never call `apply_change` for
      it or say that it applied.
    - Without `approval_url`, the setting is ordinary. When the person has agreed to
      the `diff`, call `apply_change` with the `change_id` alone. Report what changed
@@ -138,8 +156,8 @@ rest.
    `subject` `organization`, by its summary. Call `describe_operation` for its
    input schema, which names `omitted_reads`. Call `propose_change` with it and
    `{"omitted_reads": [...]}`, or `{"omitted_reads": []}` to read everything, then
-   give the person its `approval_url`. An omitted field keeps a resumed pending
-   connection's earlier choice.
+   give the person its `approval_url` as a full URL on its own line. An omitted
+   field keeps a resumed pending connection's earlier choice.
 3. When they say they approved it, read the organization again. Its
    `aws_connections` entry with `status` `PENDING` and no `aws_account_id` is the
    new connection. Its `cloudformation` holds `template_url`, `stack_name` and
@@ -167,11 +185,31 @@ rest.
    starts proving its role, the same way. Call `propose_change` with it, passing
    the connection's `id` as `parameters.conn_id` and
    `{"aws_account": "ACCOUNT", "applied": true}` as `input`. Give the person its
-   `approval_url`.
+   `approval_url` as a full URL on its own line.
 6. When they say they approved it, read the organization again. `CONNECTED` means
    Proofline assumed the role. `PENDING` with a `verification_watch` means the
    check is still running; read again when the person asks. Any other status comes
    with a `status_detail`; report it.
+7. When the connection's status is `ROLE_UNAVAILABLE`, or setup reports that
+   Proofline cannot assume the AWS role (`AWS_ROLE_NOT_ASSUMABLE`), find the cause
+   before verifying again. With the person's AWS credentials for that account,
+   run only these read-only checks, using the connection's `aws_account_id` and
+   its `cloudformation` `stack_name` and `parameters`:
+
+   ```sh
+   aws sts get-caller-identity --query Account --output text   # must print ACCOUNT
+   aws iam get-role --role-name proofline-CONNECTION_ID
+   ```
+
+   Stop if the account differs. If the role does not exist, look for the stack
+   `STACK_NAME` in the region it was installed in and report its status and first
+   failed event (`aws cloudformation describe-stack-events`). If the role exists,
+   check that its trust policy lets `ProoflineTrustedPrincipal` call
+   `sts:AssumeRole` with `ProoflineExternalId` as `sts:ExternalId`. Report what
+   you found and what would fix it. Change nothing in AWS and never ask for a
+   credential; the person or whoever administers the account makes the fix.
+   Propose the step 5 operation again only after the person says it is fixed,
+   since each attempt needs another approval.
 
 ## Connect a Google Cloud project
 
@@ -181,7 +219,8 @@ verification; the installer runs with the person's own gcloud sign-in.
 1. Settle the project ID and number, environment, and exact cluster or evidence
    population to read. Find and describe `integration.gcp.create` for GKE or
    `integration.gcp.evidence.create` for an evidence source. Propose the connection
-   with `propose_change` and give the person its `approval_url`.
+   with `propose_change` and give the person its `approval_url` as a full URL on
+   its own line.
 2. After approval, read the organization with `get_configuration`. Find the new
    entry in `google_cloud_connections` and its `installer`. For GKE, agree on the
    exact namespaces first and read again with
@@ -208,17 +247,55 @@ verification; the installer runs with the person's own gcloud sign-in.
    permission belongs to the project's administrator. If this host cannot run
    commands, give the person the script and these commands instead.
 4. After installation, describe and propose `integration.gcp.verify` with the
-   connection ID as `parameters.conn_id`. Give the person its `approval_url`.
+   connection ID as `parameters.conn_id`. Give the person its `approval_url` as a
+   full URL on its own line.
    After approval, read the organization again and report the connection's
    `stage` or `verify_state` exactly as returned. Approval and installation alone
    do not establish evidence readiness; a pending, failed or empty check does not
    become a successful observation.
+5. Verification proves the project grants the reads; Proofline reads an evidence
+   source only once an evidence adapter on its environment names it. Continue
+   only when the connection's `verify_state` is `USABLE` and its `bound` is
+   `false`; `true` means an adapter already names it. `PENDING` has not settled,
+   so propose step 4 again when the person asks. `FAILING` belongs to the
+   project's administrator, and `EMPTY` has nothing to read yet. Report any of
+   these and stop. A GKE cluster keeps its own path above.
+
+   Read the connection's environment with `get_configuration` and
+   `{"environment_id":"UUID"}`. In its `problems`, the `CONNECTION_HEALTH` entry
+   whose `connection.id` is the connection's ID and whose `condition` is
+   `SETUP_NOT_FINISHED` names a `repair`. Call `describe_operation` with its
+   `operation` and `parameters`. If no such problem is listed, stop and report
+   what the read returned.
+
+   Build `input` from the returned `current` alone. Set `expected_revision` to
+   its numeric `revision`, or `0` when that is null. Copy `delivery_targets`,
+   `provider_bindings` and every entry of `evidence_adapters` unchanged,
+   replacing each `{"untrusted_text": TEXT}` with `TEXT`, and leave out
+   `revision` and `migration_required`. Append one adapter that copies the
+   connection's `population` exactly; a different scope is refused:
+
+   ```json
+   {"kind": "GCP_EVIDENCE_EXPLICIT", "id": "NEW_UUID",
+    "gcp_connection_id": "CONNECTION_ID", "population": {}}
+   ```
+
+   Use a new random UUID as the adapter's `id`. Show the person the saved
+   adapters and the one added. Call `propose_change` with the repair's
+   `operation` and `parameters`, that `input`, the describe response's
+   `revision` as `expected_revision` and a new random UUID as `request_id`.
+   Give the person its `approval_url` as a full URL on its own line. A refusal
+   that names a newer revision means the configuration changed: describe it
+   again and rebuild. After approval, read the environment again. Report the
+   saved adapter that names the connection and the configuration's new
+   `revision`, and confirm the `SETUP_NOT_FINISHED` problem is gone. Read the
+   organization and report the connection's `bound` exactly as returned.
 
 A `CONNECT_GOOGLE_CLOUD` deploy problem needs a verified Cloud Build connection
 to each project its Cloud Monitoring signals read; no other kind of connection
 clears it. Its `installer_read` points to the organization read. Its
 `connections` lists the Cloud Build connections to those projects with their
-`verify_state`: follow steps 2 to 4 for each. Its `projects_without_connection`
+`verify_state`: follow steps 2 to 5 for each. Its `projects_without_connection`
 names the projects that have none. For each, start at step 1 with
 `integration.gcp.evidence.create`, a `GCP_CLOUD_BUILD` population, that project
 and the problem's environment. An unavailable installer still needs the reason
