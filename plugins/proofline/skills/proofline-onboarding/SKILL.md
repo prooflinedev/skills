@@ -8,15 +8,24 @@ allowed-tools: mcp__plugin_proofline_proofline__get_setup_status, mcp__plugin_pr
 
 Run `proofline init` and follow its output in this session. It signs the person
 in, names the next GitHub App step and waits for the installation to be recorded,
-then prints the setup brief. If the installer printed a full path and `proofline` is
-not on `PATH`, run that binary. If the CLI is missing, give the person the install
-command, then run `proofline init`:
+then prints the setup brief. Keep any organization options the person gave on
+every later run of `init`.
+
+If `proofline` is missing, or `proofline init` is an unknown command, run the
+installer in this session. It installs or updates the CLI. Check for an unknown
+command before reading the exit code: an older CLI also exits 2 then.
 
 ```sh
 curl -fsSL https://proofline.sh/cli | sh
 ```
 
-If `proofline init` is an unknown command, update the CLI and run it again.
+Read the installer's output before running anything else. When it says the
+install directory is not on `PATH`, or that an earlier `proofline` comes before
+the installed CLI on `PATH`, plain `proofline` would run no CLI or the old one.
+The installer then prints the `init` command with the installed binary's full
+path. Run it with any organization options, and use that full path for every
+later `proofline` command in this session: the `init` retries below and the
+commands in the brief. Otherwise run `proofline init` again.
 
 When `init` exits without the brief, act on its exit code:
 
@@ -28,4 +37,4 @@ When `init` exits without the brief, act on its exit code:
   binary path and organization options. Do not reinstall the CLI.
 - 3: sign-in was refused or this host cannot keep a sign-in. Relay the printed
   message and its address to the person.
-- 4: Proofline could not be reached. Run `proofline init` again later.
+- 4: Proofline could not be reached. Run the same command again later.
