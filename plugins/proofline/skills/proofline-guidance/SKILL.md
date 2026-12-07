@@ -12,8 +12,9 @@ allowed-tools: Bash(git remote get-url:*), mcp__plugin_proofline_proofline__get_
 2. Call `get_review_guidance` with that repository. It needs the `guidance:read`
    scope. If it is refused for scope, ask the person to run
    `proofline login --scope reviews:read --scope findings:read --scope reviews:request --scope guidance:read`.
-3. Keep the returned review instructions, approved preferences and each linked
-   environment's review focus in mind while you plan and write the change.
+3. Keep the returned review instructions and each linked environment's review
+   focus in mind while you plan and write the change. Approved preferences are a
+   legacy part: use them only when the response returns them.
 4. Read `rules`: the enterprise and organization rules a review that begins now
    applies, in the order the review applies them. Each has an `owner`, a `name`,
    a `revision`, the `path_globs` it covers (none means every path) and
