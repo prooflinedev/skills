@@ -1,10 +1,16 @@
 ---
 name: proofline-fix-findings
-description: Fix a pull request's open Proofline environment findings, migration compatibility findings and code findings with a kept check, show any recorded test command before the push, and ask Proofline to re-verify them after the push. Use when asked to fix what Proofline found on a pull request.
+description: Fix a pull request's open Proofline environment findings, migration compatibility findings and code findings with a kept check, show any recorded test command before the push, and ask Proofline to re-verify them after the push (Fixes private beta). Use when asked to fix what Proofline found on a pull request.
 allowed-tools: Bash(proofline review:*), Bash(git rev-parse:*), mcp__plugin_proofline_proofline__list_open_findings, mcp__plugin_proofline_proofline__get_fix_context, mcp__plugin_proofline_proofline__get_reverification
 ---
 
 # Fix Proofline findings
+
+Fixes (`get_fix_context`, `request_reverification` and `get_reverification`) are
+in private beta (`beta-fixes`). An organization administrator can request access
+in **Settings → Organization → Private beta** in the Proofline console. Reading
+code findings (step 1a) and checking local changes with `proofline review --json`
+remain available outside that beta.
 
 Only Proofline's re-verification resolves a finding. Your fix, your local check and
 anything you write in a note never do. Never record a validation, dismissal or
@@ -106,6 +112,11 @@ retry with another commit to get around it. If `request_reverification` answers
 "the pull request's head is `<sha>`", the push has not reached GitHub yet or another
 commit landed; read the head again, and never request re-verification of a commit
 you did not push.
+
+If any tool refuses with `PRIVATE_BETA_REQUIRED`, report the refusal, tell the
+person that Fixes are in private beta (`beta-fixes`) and that an organization
+administrator can request access in **Settings → Organization → Private beta** in
+the Proofline console, and stop. Do not retry or work around the refusal.
 
 If the person lacks GitHub write access, `request_reverification` refuses.
 Report the refusal and stop.

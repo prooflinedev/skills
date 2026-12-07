@@ -19,6 +19,10 @@ allowed-tools: Bash(proofline review:*), Bash(git rev-parse:*), mcp__plugin_proo
 3. Present findings grouped by severity, `SERIOUS` before `WARNING`, each with its
    claim, impact, remediation and the file locations its evidence references
    cite. Link `review_url`.
+   Report `review.environment_coverage` as checked (`CHECKED`), not checked
+   (`NOT_CHECKED`) or unknown (`UNKNOWN`, another value or no field). Not
+   checked and unknown mean the environment remains unchecked; checked does not
+   mean the change is safe.
 4. If `outcome` is not `COMPLETED`, say the review is incomplete and name each gap.
    Only when `outcome` is `COMPLETED` and no assessment has a finding, report
    that no supported findings emerged from the available evidence. Never say

@@ -8,7 +8,8 @@ allowed-tools: Bash(git remote get-url:*), Bash(git rev-parse:*), mcp__plugin_pr
 
 Use this skill for any organization that Proofline already reviews, with or
 without an environment. Code review needs no environment: an environment adds
-deploy verification and environment checks, and the person may add one or not.
+environment checks and Verify, which checks deploys and is in private beta. The
+person may add one or not.
 Use the `proofline-onboarding` skill instead only when the person asks to set
 Proofline up or Proofline does not review the organization yet.
 
@@ -349,6 +350,10 @@ environment's `AWS_EKS_EXPLICIT` evidence adapter, and nothing else.
   the outcome is unknown. Read the setting again before you do anything else.
 - `RESOURCE_NOT_FOUND` means that the ID is not in this organization. Read the
   configuration again; never try an ID from another organization.
+- `PRIVATE_BETA_REQUIRED` means the feature is in private beta and this
+  organization is not admitted. Report the refusal message, tell the person that
+  an organization administrator can request access in **Settings → Organization →
+  Private beta** in the Proofline console, and stop.
 
 ## Limits
 
