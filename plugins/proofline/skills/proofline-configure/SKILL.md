@@ -6,9 +6,11 @@ allowed-tools: Bash(git remote get-url:*), Bash(git rev-parse:*), mcp__plugin_pr
 
 # Configure Proofline
 
-Use this skill for an organization that Proofline already reviews. When the person
-asks to set Proofline up, or the organization has no environment yet, use the
-`proofline-onboarding` skill instead.
+Use this skill for any organization that Proofline already reviews, with or
+without an environment. Code review needs no environment: an environment adds
+deploy verification and environment checks, and the person may add one or not.
+Use the `proofline-onboarding` skill instead only when the person asks to set
+Proofline up or Proofline does not review the organization yet.
 
 Proofline's catalog lists every setting a coding agent can change. Find each one
 through the tools below, every time. Never type a setting's operation name from
