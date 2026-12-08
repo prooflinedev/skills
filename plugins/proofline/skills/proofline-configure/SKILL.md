@@ -28,11 +28,21 @@ skill names a tool, run the command the guide lists beside it. The sign-in below
 applies unchanged.
 
 When `proofline` is not on `PATH` and the installer printed no full path, ask the
-person to install the CLI with this command, then run the guide:
+person to install the CLI, then run the guide. On macOS, Linux or WSL, they
+install it with this command:
 
 ```sh
 curl -fsSL https://proofline.sh/cli | sh
 ```
+
+The installer does not run on native Windows, in PowerShell or `cmd`. There,
+follow the [Windows installation steps](https://proofline.sh/docs/cli/#windows)
+with the latest release tag: they download the x86-64 archive and extract
+`proofline.exe` only after its checksum and build attestation pass. They need
+the GitHub CLI signed in; if `gh auth status` fails, ask the person to run
+`gh auth login`. Run the guide with the extracted executable's full path, as
+in `& "C:\path\to\proofline.exe" setup guide`, and use that path for the
+commands it lists.
 
 ## Sign-in
 

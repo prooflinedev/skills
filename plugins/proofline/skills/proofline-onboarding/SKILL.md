@@ -11,9 +11,11 @@ in, names the next GitHub App step and waits for the installation to be recorded
 then prints the setup brief. Keep any organization options the person gave on
 every later run of `init`.
 
-If `proofline` is missing, or `proofline init` is an unknown command, run the
-installer in this session. It installs or updates the CLI. Check for an unknown
-command before reading the exit code: an older CLI also exits 2 then.
+If `proofline` is missing, or `proofline init` is an unknown command, install or
+update the CLI in this session. Check for an unknown command before reading the
+exit code: an older CLI also exits 2 then.
+
+On macOS, Linux or WSL, run the installer. It installs or updates the CLI.
 
 ```sh
 curl -fsSL https://proofline.sh/cli | sh
@@ -26,6 +28,16 @@ The installer then prints the `init` command with the installed binary's full
 path. Run it with any organization options, and use that full path for every
 later `proofline` command in this session: the `init` retries below and the
 commands in the brief. Otherwise run `proofline init` again.
+
+The installer does not run on native Windows, in PowerShell or `cmd`. There,
+follow the [Windows installation steps](https://proofline.sh/docs/cli/#windows)
+with the latest release tag: they download the x86-64 archive and extract
+`proofline.exe` only after its checksum and build attestation pass. They need
+the GitHub CLI signed in; if `gh auth status` fails, ask the person to run
+`gh auth login`. Then run the extracted executable by its full path with any
+organization options, as in `& "C:\path\to\proofline.exe" init`, and use that
+path for every later `proofline` command in this session: the `init` retries
+below and the commands in the brief.
 
 When `init` exits without the brief, act on its exit code:
 
