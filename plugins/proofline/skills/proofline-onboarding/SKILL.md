@@ -7,9 +7,8 @@ allowed-tools: mcp__plugin_proofline_proofline__get_setup_status, mcp__plugin_pr
 # Set up Proofline
 
 Run `proofline init` and follow its output in this session. It signs the person
-in, names the next GitHub App step and waits for the installation to be recorded,
-then prints the setup brief. Keep any organization options the person gave on
-every later run of `init`.
+in, names the next GitHub App step and waits for the installation to be recorded.
+Keep any organization options the person gave on every later run of `init`.
 
 If `proofline` is missing, or `proofline init` is an unknown command, install or
 update the CLI in this session. Check for an unknown command before reading the
@@ -39,7 +38,16 @@ organization options, as in `& "C:\path\to\proofline.exe" init`, and use that
 path for every later `proofline` command in this session: the `init` retries
 below and the commands in the brief.
 
-When `init` exits without the brief, act on its exit code:
+When `init` exits 0, Proofline has recorded the installation. If the output is
+the setup brief, which starts with `# Proofline setup brief`, follow it. Earlier
+CLI releases always print the brief. If it is a short summary instead, which
+starts with `Signed in to Proofline organization` and lists setup gaps and next
+commands, run `proofline setup guide` with the same binary path and organization
+options, and follow the brief it prints. It needs no sign-in. The summary names
+the organization the brief's commands act on; keep the same organization options
+on those commands.
+
+When `init` exits with another code, act on it:
 
 - 2: the installation was not recorded. Relay the last message from `init`.
   If the App needs installing, ask the person to install it at the printed

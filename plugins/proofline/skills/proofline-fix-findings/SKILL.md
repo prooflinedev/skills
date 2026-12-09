@@ -113,10 +113,14 @@ retry with another commit to get around it. If `request_reverification` answers
 commit landed; read the head again, and never request re-verification of a commit
 you did not push.
 
-If any tool refuses with `PRIVATE_BETA_REQUIRED`, report the refusal, tell the
-person that Fixes are in private beta (`beta-fixes`) and that an organization
-administrator can request access in **Settings → Organization → Private beta** in
-the Proofline console, and stop. Do not retry or work around the refusal.
+If `get_fix_context`, `request_reverification` or `get_reverification` is missing
+from the Proofline MCP tools, the organization is outside the Fixes beta: Proofline
+lists those tools only for admitted organizations. If any tool refuses with
+`PRIVATE_BETA_REQUIRED`, the organization is outside the beta as well. In either
+case, report what happened, tell the person that Fixes are in private beta
+(`beta-fixes`) and that an organization administrator can request access in
+**Settings → Organization → Private beta** in the Proofline console, and stop. Do
+not look for the tools elsewhere, retry or work around it.
 
 If the person lacks GitHub write access, `request_reverification` refuses.
 Report the refusal and stop.
