@@ -42,10 +42,12 @@ When `init` exits 0, Proofline has recorded the installation. If the output is
 the setup brief, which starts with `# Proofline setup brief`, follow it. Earlier
 CLI releases always print the brief. If it is a short summary instead, which
 starts with `Signed in to Proofline organization` and lists setup gaps and next
-commands, run `proofline setup guide` with the same binary path and organization
-options, and follow the brief it prints. It needs no sign-in. The summary names
-the organization the brief's commands act on; keep the same organization options
-on those commands.
+commands, run `proofline setup guide` with the same binary path and no
+organization option, and follow the brief it prints. It needs no sign-in. Only
+`init` takes `--organization`; `setup guide` and the brief's commands refuse it.
+The summary names the organization's ID. On the brief's commands, use the global
+`--org ID` with that ID, as in `proofline --org ID setup status`, or no
+organization option.
 
 When `init` exits with another code, act on it:
 

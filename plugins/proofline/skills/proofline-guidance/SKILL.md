@@ -11,7 +11,9 @@ allowed-tools: Bash(git remote get-url:*), mcp__plugin_proofline_proofline__get_
    that host. If the organization is unclear, confirm it before continuing.
 2. Call `get_review_guidance` with that repository. It needs the `guidance:read`
    scope. If it is refused for scope, ask the person to run
-   `proofline login --scope reviews:read --scope findings:read --scope reviews:request --scope guidance:read`.
+   `proofline login --add-scope guidance:read`, which keeps the scopes they
+   already hold. If the sign-in expired or was revoked, ask them to run
+   `proofline status` and then the sign-in command it names.
 3. Keep the returned review instructions and each linked environment's review
    focus in mind while you plan and write the change. Approved preferences are a
    legacy part: use them only when the response returns them.

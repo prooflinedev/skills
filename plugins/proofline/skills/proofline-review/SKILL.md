@@ -32,7 +32,12 @@ If the command refuses the request:
 
 - A preflight refusal names a path and line that looks like a credential. Tell the
   person. Do not add `--allow-path` yourself.
-- A sign-in or scope refusal: ask the person to run `proofline login`.
+- No stored sign-in: ask the person to run `proofline login`.
+- An expired or revoked sign-in: ask the person to run `proofline status` and
+  then the sign-in command it names, which keeps their scopes.
+- A missing scope: ask the person to run `proofline login --add-scope SCOPE`
+  with the scope the refusal names, such as `reviews:request`. It keeps the
+  scopes they already hold.
 - A server refusal of local review: say "local review is not available for this
   organization", then look up recorded findings at the checkout's commit.
   Call `find_reviews` with the full repository path in the authorized

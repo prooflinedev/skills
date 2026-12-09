@@ -37,10 +37,10 @@ proofline login --scope reviews:read --scope findings:read --scope reviews:reque
 
 The CLI keeps its credential in the operating system keychain. The plugin stores no token.
 
-To run setup, an organization administrator also requests `setup:write` to read setup status and `org:configure` to inspect settings and apply ordinary changes. Approve the requested permissions in a browser where you signed in to Proofline within the last 24 hours.
+To run setup, an organization administrator also requests `setup:write` to read setup status and `org:configure` to inspect settings and apply ordinary changes. `--add-scope` keeps the scopes the sign-in already holds. Approve the requested permissions in a browser where you signed in to Proofline within the last 24 hours.
 
 ```sh
-proofline login --scope reviews:read --scope findings:read --scope guidance:read --scope reviews:request --scope setup:write --scope org:configure
+proofline login --add-scope setup:write --add-scope org:configure
 ```
 
 ### Claude Code
