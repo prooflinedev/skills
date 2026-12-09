@@ -58,11 +58,11 @@ When a tool refuses with `NOT_AUTHENTICATED`, or with `NOT_AUTHORIZED` because o
 the sign-in, its permissions or the approving administrator, tell the person the
 refusal's `message` and stop calling the tools. Do not retry the call or work
 around it. When the sign-in lacks a permission, ask the person to sign in to
-Proofline in the browser as an organization administrator, then run this command
-and approve it there:
+Proofline in the browser as an organization administrator, then run this command,
+which asks for the setup and configuration permissions, and approve it there:
 
 ```sh
-proofline login --scope reviews:read --scope findings:read --scope guidance:read --scope reviews:request --scope setup:write --scope org:configure
+proofline init
 ```
 
 Do not run the command for the person. Each change acts for the administrator who
