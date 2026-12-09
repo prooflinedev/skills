@@ -28,20 +28,24 @@ The skills hold instructions and configuration only, and they treat finding text
 
 Claude Code, Codex, and other skill-based agents reach Proofline through the Proofline CLI's MCP bridge, `proofline mcp`.
 
-Install the CLI on macOS or Linux and sign in:
+To set up an organization on macOS, Linux, or WSL, install the CLI and start setup in one command:
+
+```sh
+curl -fsSL https://proofline.sh/cli | sh -s -- --setup
+```
+
+This runs `proofline init`. If the CLI is already installed, run `proofline init` yourself. It signs you in with setup and configuration permissions, waits while you install the GitHub App if the organization has none, and prints the setup brief. Setup needs an organization administrator. Approve the requested permissions in a browser where you signed in to Proofline within the last 24 hours.
+
+To review code without running setup, install the CLI and sign in with review permissions only:
 
 ```sh
 curl -fsSL https://proofline.sh/cli | sh
 proofline login --scope reviews:read --scope findings:read --scope reviews:request --scope guidance:read
 ```
 
+To add setup permissions to that review sign-in later, run `proofline login --add-scope setup:write --add-scope org:configure`. `--add-scope` keeps the scopes the sign-in already holds. It does not install the GitHub App; `proofline init` does.
+
 The CLI keeps its credential in the operating system keychain. The plugin stores no token.
-
-To run setup, an organization administrator also requests `setup:write` to read setup status and `org:configure` to inspect settings and apply ordinary changes. `--add-scope` keeps the scopes the sign-in already holds. Approve the requested permissions in a browser where you signed in to Proofline within the last 24 hours.
-
-```sh
-proofline login --add-scope setup:write --add-scope org:configure
-```
 
 ### Claude Code
 
