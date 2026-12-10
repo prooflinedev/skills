@@ -19,9 +19,12 @@ allowed-tools: Bash(git remote get-url:*), mcp__plugin_proofline_proofline__get_
    legacy part: use them only when the response returns them.
 4. Read `rules`: the enterprise and organization rules a review that begins now
    applies, in the order the review applies them. Each has an `owner`, a `name`,
-   a `revision`, the `path_globs` it covers (none means every path) and
+   a `revision`, the `path_globs` and `languages` it covers and
    `blocks_merge`, which is true when a finding that cites the rule fails the
-   Proofline check.
+   Proofline check. A rule applies to a file that matches both its path globs
+   and its languages. An empty list sets no condition of that kind, so a rule
+   covers every file only when both are empty. A response without `languages`
+   comes from an older service and does not say which languages a rule covers.
 5. The response does not hold repository rules. Read them from the repository's
    own files, such as `REVIEW.md` and the rule files in the checkout.
 
