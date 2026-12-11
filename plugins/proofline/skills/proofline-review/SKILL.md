@@ -15,7 +15,7 @@ allowed-tools: Bash(proofline review:*), Bash(git rev-parse:*), mcp__plugin_proo
    to 20 minutes.
 2. Read the JSON on standard output. `outcome` is `COMPLETED`, `INCOMPLETE`,
    `FAILED`, `STOPPED`, or null while the review runs. `review` holds the
-   code results and environment assessments, their findings and their gaps.
+   code results and environment checks, their findings and their gaps.
 3. Present findings grouped by severity, `SERIOUS` before `WARNING`, each with its
    claim, impact, remediation and the file locations its evidence references
    cite. Link `review_url`.
