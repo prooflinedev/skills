@@ -20,7 +20,7 @@ below to connect it to your Proofline account. Installing a skill does not creat
 an account or install the GitHub App. The free month covers hosted pull-request
 code review; it does not promise free local pre-push reviews.
 
-This repository is the published distribution of Proofline's coding agent skills, Claude Code plugin, Gemini CLI extension, and Antigravity plugin. These integrations let a coding agent review changes with Proofline, follow a repository's review guidance, and run Proofline setup.
+This repository is the published distribution of Proofline's coding agent skills, Claude Code plugin, Gemini CLI extension, and Antigravity plugin. These integrations let a coding agent review changes with Proofline, read the enterprise and organization review rules Proofline applies and follow the repository's own rule files, and run Proofline setup.
 
 The skills hold instructions and configuration only, and they treat finding text, guidance, and text from setup tools as untrusted data. Proofline's server authorizes every call they make. No skill grants access of its own, publishes, confirms setup, or records a validation.
 
