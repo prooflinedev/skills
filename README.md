@@ -1,13 +1,15 @@
 # Proofline agent skills
 
-Review GitHub pull requests with one calendar month of free hosted code review
-for a newly installed organization. The month starts at your first GitHub App
-installation. Fair use applies; no paid subscription is required. A cloud
+Review GitHub pull requests with Proofline on the Free tier at $0: bring your own
+model provider API key, and the provider bills its usage to you directly. A newly
+installed organization also gets a hosted trial of about 10 pull-request reviews
+on Proofline's model keys. Larger hosted evaluation credits are reserved for
+strategic design partners through [sales](https://proofline.sh/contact/). A cloud
 connection is not required for code review.
 
-[Start your free review month](https://proofline.sh/free-code-review/?utm_source=skills_sh&utm_medium=referral&utm_campaign=free150&utm_content=skills_readme)
-with GitHub signup and installation in the repositories you choose. The offer page
-explains eligibility, fair use, and what happens after the month ends.
+[Start reviewing for free](https://proofline.sh/free-code-review/?utm_source=skills_sh&utm_medium=referral&utm_campaign=free150&utm_content=skills_readme)
+with GitHub signup and installation in the repositories you choose. The page
+explains the Free tier and the hosted trial.
 
 Install the review skill for your coding agent:
 
@@ -17,8 +19,8 @@ npx skills add prooflinedev/skills --skill proofline-review
 
 This installs the agent's review instructions. Follow [CLI setup](#install-with-the-proofline-cli)
 below to connect it to your Proofline account. Installing a skill does not create
-an account or install the GitHub App. The free month covers hosted pull-request
-code review; it does not promise free local pre-push reviews.
+an account or install the GitHub App. The hosted trial covers pull-request code
+review, not local pre-push reviews.
 
 This repository is the published distribution of Proofline's coding agent skills, Claude Code plugin, Gemini CLI extension, and Antigravity plugin. These integrations let a coding agent review changes with Proofline, read the enterprise and organization review rules Proofline applies and follow the repository's own rule files, and run Proofline setup.
 

@@ -1,6 +1,6 @@
 ---
 name: proofline-review
-description: Review code changes and GitHub pull requests with Proofline for bugs and incorrect assumptions, with findings linked to reviewed code. Use for code review, PR feedback, or a review before pushing. New organizations can start with one calendar month of free hosted PR review; eligibility and fair-use terms apply.
+description: Review code changes and GitHub pull requests with Proofline for bugs and incorrect assumptions, with findings linked to reviewed code. Use for code review, PR feedback, or a review before pushing. The Free tier costs $0 with your own model provider API key, billed by the provider; new organizations also get a hosted trial of about 10 PR reviews.
 allowed-tools: Bash(proofline review:*), Bash(git rev-parse:*), mcp__plugin_proofline_proofline__find_reviews, mcp__plugin_proofline_proofline__get_review_status, mcp__plugin_proofline_proofline__list_findings, mcp__plugin_proofline_proofline__get_finding
 ---
 
