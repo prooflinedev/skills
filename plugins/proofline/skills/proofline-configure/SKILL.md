@@ -36,6 +36,8 @@ calling the tools. When the sign-in lacks a permission, ask the person to run
 2. Explain each entry in `problems` from its own fields. Its `cleared_by` says
    who acts:
    - `OPERATION`: offer the `repair` operation.
+   - `CONFIG`: preview the `repair` keys with `plan_config` at its scope, then
+     save the reviewed plan with `apply_config`.
    - `GITHUB`: name the step and its GitHub owner.
    - `CLOUD_ACCOUNT`: name the step and its cloud account owner.
    - `CONSOLE`: name the step and its console owner.
