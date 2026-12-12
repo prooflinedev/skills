@@ -34,7 +34,17 @@ To set up an organization on macOS, Linux, or WSL, install the CLI and start set
 curl -fsSL https://proofline.sh/cli | sh -s -- --setup
 ```
 
-This runs `proofline init`. If the CLI is already installed, run `proofline init` yourself. It signs you in with setup and configuration permissions, waits while you install the GitHub App if the organization has none, and prints the setup brief. Setup needs an organization administrator. Approve the requested permissions in a browser where you signed in to Proofline within the last 24 hours.
+This runs `proofline init`. On macOS, Linux and WSL, the installer also registers MCP in the Claude Code, Cursor and Codex configuration it finds. If the CLI is already installed, run `proofline init` yourself. It signs you in with setup and configuration permissions, waits while you install the GitHub App if the organization has none, and prints the setup ladder: Rung 0 the sign-in, Rung 1 the first pull request review, and optional Rungs 2 to 4 for `.proofline.yaml`, Slack and cloud evidence. Setup can stop once Rung 1 is done. It exits 0 once it prints the ladder, and says the GitHub App is installed only when Proofline recorded the installation. For an organization with no GitHub App to record, such as one on GitLab, it points to `proofline setup status` instead. Setup needs an organization administrator. Approve the requested permissions in a browser where you signed in to Proofline within the last 24 hours.
+
+The installer does not run on native Windows, in PowerShell or `cmd`. On Windows on x86-64, follow [Windows](https://proofline.sh/docs/cli/#windows) in the CLI documentation: its PowerShell block downloads the latest release archive and extracts `proofline.exe` only after the archive's checksum and build attestation pass. Then start setup in PowerShell with the full path to the verified executable:
+
+```powershell
+& "C:\Users\you\bin\proofline.exe" init
+```
+
+If a setup prompt from the Proofline console gave organization options, keep them on that command, as in `& "C:\Users\you\bin\proofline.exe" init --org ORGANIZATION_ID --organization github/LOGIN`, and keep them when you retry. Use the same path for every later `proofline` command.
+
+On Windows, `init` registers no MCP entry. Connect your agent as a separate step: install the [Claude Code plugin](#claude-code), which needs `proofline.exe` in a folder on your `PATH`, or run `proofline agent install` for Codex, Cursor, Gemini CLI or Kiro, as in `& "C:\Users\you\bin\proofline.exe" agent install codex`. That command writes the executable's full path into the agent's configuration.
 
 To review code without running setup, install the CLI and sign in with review permissions only:
 
@@ -56,7 +66,7 @@ Add this repository as a plugin marketplace and install the plugin:
 /plugin install proofline@proofline
 ```
 
-Restart Claude Code or reload its plugins. The plugin starts `proofline mcp` against `https://proofline.sh`, or against `PROOFLINE_BASE_URL` when it is set. Claude Code asks before each tool call that writes, such as proposing a setup change.
+Restart Claude Code or reload its plugins. The plugin starts `proofline mcp` against `https://proofline.sh`, or against `PROOFLINE_BASE_URL` when it is set. Claude Code resolves `proofline` from its own `PATH`, so the first `proofline` there is the one that runs; the plugin passes no token or other secret on its command line. When `proofline init` prints its commands with a full path, the `proofline` on `PATH` is another binary or none: put the installed CLI first on `PATH`, or run `proofline agent install claude` for an MCP entry with the full path. Claude Code asks before each tool call that writes, such as proposing a setup change.
 
 ### Codex and other agents
 
@@ -112,7 +122,7 @@ Antigravity asks before MCP calls. An authenticated server does not by itself ap
 - `proofline-review`: reviews the checkout's local changes before a push and presents findings by severity. When local review is unavailable, it reads the findings of the newest review of `HEAD`. In Claude Code, it also runs as `/proofline:review`.
 - `proofline-guidance`: reads the repository's review guidance before a large edit.
 - `proofline-fix-findings`: guides fixes for a pull request's open environment findings, migration compatibility findings, and code findings with a kept check. Fixes (`get_fix_context`, `request_reverification`, and `get_reverification`) are in private beta (`beta-fixes`); an organization administrator can request access in **Settings → Organization → Private beta** in the Proofline console. Before the push it shows the recorded test command from the fix context when one is available. After the push it asks Proofline to re-verify the findings against that commit; migration compatibility and kept checks run on the pushed head. The skill reports a finding fixed only when the result says `RESOLVED_VERIFIED`, and stops at its cap. It also stops when the organization is outside the Fixes beta, whether Proofline leaves the Fixes tools out of the MCP tool list or refuses a request with `PRIVATE_BETA_REQUIRED`.
-- `proofline-onboarding`: runs `proofline init` to sign you in and install the GitHub App, then closes the gaps that `proofline setup status` reports. It shows you the current and proposed settings and applies an ordinary change once you agree to the diff. For a sensitive change, it gives you a link for an organization administrator to approve the proposal in Proofline. It reads setup status again to verify what changed.
+- `proofline-onboarding`: runs `proofline init` and follows the setup ladder it prints. It signs you in, installs the GitHub App, reports the App installed only when `init` says Proofline recorded it, and stops once your first pull request review is done unless you ask for `.proofline.yaml`, Slack or cloud evidence. It reads every setting and rule from Proofline's tools, not from its own text.
 - `proofline-configure`: changes the settings of an organization that Proofline already reviews. It reads the configuration and uses each problem’s clearance owner to offer a setting change, name a GitHub or cloud-account step, point to the supplied console action, or explain that Proofline is still working. While Proofline is working it proposes nothing and reads again when you ask. An unknown clearance is explained without a proposal. It proposes each change with the repository files behind any inferred value, applies an ordinary change once you agree, and gives you the approval link for a sensitive change. An organization administrator approves a sensitive change in the browser. It finds each setting through Proofline's catalog tools. Its Google Cloud recipe proposes a connection for administrator approval, reads the shared console installer, checks the person's selected gcloud project and has the person run the script unedited in their own terminal, then proposes verification and reports the next read's state. Installer reads expose deployment-owned public trust coordinates, never credentials.
 
 ## Contributing

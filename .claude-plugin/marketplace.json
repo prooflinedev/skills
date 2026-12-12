@@ -12,7 +12,7 @@
       "name": "proofline",
       "source": "./plugins/proofline",
       "description": "Review local changes with Proofline before a push, read a pull request's findings, fix findings and request re-verification (private beta), read the enterprise and organization review rules Proofline applies and follow the repository's own rule files, run Proofline setup and change an organization's Proofline settings.",
-      "version": "1.0.23",
+      "version": "1.0.24",
       "homepage": "https://proofline.sh/docs/coding-agents/"
     }
   ]
