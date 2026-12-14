@@ -1,14 +1,16 @@
 ---
 name: proofline-onboarding
-description: Set up Proofline using the brief from the Proofline CLI. Use for sign-up, GitHub App access or setup gaps.
+description: Set up Proofline using the brief from the Proofline CLI. Use for sign-up, GitHub or GitLab connections or setup gaps.
 allowed-tools: mcp__plugin_proofline_proofline__get_setup_status, mcp__plugin_proofline_proofline__list_setup_candidates, mcp__plugin_proofline_proofline__get_configuration, mcp__plugin_proofline_proofline__describe_operation, mcp__plugin_proofline_proofline__get_review
 ---
 
 # Set up Proofline
 
 Run `proofline init` with any organization options the person gave, and follow
-the setup ladder it prints. It signs in (Rung 0), waits for the GitHub App and
-reports the first pull request review (Rung 1). Stop when it says
+the setup ladder it prints. It signs in (Rung 0) and reports the first review
+(Rung 1). For GitHub it waits for the GitHub App. For GitLab it reports the
+group connection and project selection. Follow its merge request instructions.
+Stop when it says
 `Rung 1  First review: done.` unless the person asks for an optional rung.
 Run every later command exactly as the ladder prints it: it carries the binary,
 service and organization this session must keep. The pointer printed after the
