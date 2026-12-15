@@ -376,9 +376,10 @@ verification in the browser.
    required read-only parameters. If `federation_subject` is null, report the
    unavailable reason and stop.
 2. Propose the connection with
-   `proofline connect azure --environment-id ENVIRONMENT_ID --tenant-id TENANT_ID --subscription-id SUBSCRIPTION_ID --client-id CLIENT_ID --resource-id RESOURCE_ID --wait`
-   (or describe and propose `integration.azure.create` with `propose_change`)
-   and give the person its `approval_url` as a full URL on its own line.
+   `proofline connect azure --environment-id ENVIRONMENT_ID --tenant-id TENANT_ID --subscription-id SUBSCRIPTION_ID --client-id CLIENT_ID --resource-id RESOURCE_ID --wait`.
+   With MCP, find the Azure connection creation operation in `list_operations`,
+   inspect its inputs with `describe_operation` and submit it with `propose_change`.
+   Give the person the full `approval_url` on its own line.
 3. After approval, read the organization with `get_configuration` and find the
    new entry in `azure_connections`. If `installer.terraform` is null, report
    `installer.unavailable_reason` and stop. Review the unedited Terraform
@@ -387,11 +388,11 @@ verification in the browser.
    federation subject, issuer, or read-only role scope, and never ask for a
    client secret.
 4. After the federated managed identity is provisioned, verify it with
-   `proofline connect verify CONNECTION_ID --provider azure` (or describe and
-   propose `integration.azure.verify`) and give the person its `approval_url`
-   as a full URL on its own line. After approval, read the organization again
-   and report `verify_state` (`VERIFIED`, `PENDING`, or `REFUSED`) and any
-   detail exactly as returned.
+   `proofline connect verify CONNECTION_ID --provider azure`. With MCP, use
+   the same discovery and proposal steps for the Azure verification operation.
+   Give the person the full `approval_url` on its own line. After approval,
+   read the organization again and report `verify_state` (`VERIFIED`,
+   `PENDING`, or `REFUSED`) and any detail exactly as returned.
 
 ### Create and verify a Kian environment
 
@@ -405,10 +406,12 @@ completes an authoritative inventory sync.
    subgroups, or repository UUIDs) with the person.
 3. Propose creating or updating the environment with
    `proofline env create --name NAME --connection ID[:REGION] --repo OWNER/REPO`
-   or `proofline env bind ENVIRONMENT_ID --repo OWNER/REPO --connection ID[:REGION]`
-   (or the catalog `environment.create` / `environment.update` operations). If
-   the command exits 2 or returns an `approval_url`, share the full URL on its
-   own line for administrator browser approval.
+   or `proofline env bind ENVIRONMENT_ID --repo OWNER/REPO --connection ID[:REGION]`.
+   With MCP, find the environment creation or update operation in
+   `list_operations`, inspect its inputs with `describe_operation` and submit
+   it with `propose_change`. If the command exits 2 or the proposal returns an
+   `approval_url`, share the full URL on its own line for administrator browser
+   approval.
 4. After approval, poll Kian's inventory sync with
    `proofline env status ENVIRONMENT_ID --wait` (or
    `get_environment_sync_status`). Report the environment ready only when Kian
