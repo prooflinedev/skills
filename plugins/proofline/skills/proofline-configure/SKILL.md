@@ -142,6 +142,16 @@ retrying after a stale revision or an unknown outcome.
 Rung 4 of the setup ladder. Follow a part only when the person asks to connect
 that cloud account; code review needs none of it.
 
+When a terminal with `proofline` is available, `proofline connect <aws|gcp|azure> --installer`
+prints read-only trust parameters, `proofline connect <aws|gcp|azure> ... --wait`
+proposes the connection and waits for browser approval (exit 2 prints an
+administrator `approval_url` to share on its own line), `proofline connect verify`
+proposes verification, and `proofline env list|create|bind|status --wait`
+manages Kian environments. Always inspect the local cloud CLI context first,
+review any unedited read-only trust installer with the person, and get explicit
+confirmation before creating cloud trust. Never ask for, accept, or store
+static cloud keys or client secrets.
+
 ### Connect an AWS account
 
 Proofline reads an AWS account through a read-only IAM role it names
@@ -151,21 +161,26 @@ access is sensitive: the person approves two links in the browser, and you do th
 rest.
 
 1. Settle the account ID, the region to install in, and any reads to leave out.
-   The organization read's `aws_optional_reads` lists each optional read with the
-   actions it removes and what leaving it out costs; tell the person the cost of
-   each one they leave out. Run `aws sts get-caller-identity` to see which account
-   their credentials reach. Alarm forwarding is not part of this role.
+   The organization read's `aws_optional_reads` (or `proofline connect aws --installer`)
+   lists each optional read with the actions it removes and what leaving it out
+   costs; tell the person the cost of each one they leave out. Run
+   `aws sts get-caller-identity` to see which account their credentials reach.
+   Alarm forwarding is not part of this role.
 2. Find the operation that starts an AWS connection: `list_operations` with
-   `subject` `organization`, by its summary. Call `describe_operation` for its
-   input schema, which names `omitted_reads`. Call `propose_change` with it and
-   `{"omitted_reads": [...]}`, or `{"omitted_reads": []}` to read everything, then
-   give the person its `approval_url` as a full URL on its own line. An omitted
-   field keeps a resumed pending connection's earlier choice.
+   `subject` `organization`, by its summary (or run
+   `proofline connect aws [--omitted-read READ] --wait`). Call
+   `describe_operation` for its input schema, which names `omitted_reads`. Call
+   `propose_change` with it and `{"omitted_reads": [...]}`, or
+   `{"omitted_reads": []}` to read everything, then give the person its
+   `approval_url` as a full URL on its own line. An omitted field keeps a
+   resumed pending connection's earlier choice.
 3. When they say they approved it, read the organization again. Its
    `aws_connections` entry with `status` `PENDING` and no `aws_account_id` is the
    new connection. Its `cloudformation` holds `template_url`, `stack_name` and
    `parameters`, and `omitted_reads` confirms what it leaves out.
-4. With the person's AWS credentials, create the stack and wait for it:
+4. Confirm the account ID, region, stack name, and unedited template with the
+   person before creating the stack. Only after explicit confirmation, run with
+   their AWS credentials and wait for completion:
 
    ```sh
    aws sts get-caller-identity --query Account --output text   # must print ACCOUNT
@@ -219,11 +234,14 @@ rest.
 Cloud access is sensitive. An administrator approves the connection and its
 verification; the installer runs with the person's own gcloud sign-in.
 
-1. Settle the project ID and number, environment, and exact cluster or evidence
-   population to read. Find and describe `integration.gcp.create` for GKE or
-   `integration.gcp.evidence.create` for an evidence source. Propose the connection
-   with `propose_change` and give the person its `approval_url` as a full URL on
-   its own line.
+1. Check the person's active gcloud project (`gcloud config get-value project`)
+   and settle the project ID and number, environment, and exact cluster or
+   evidence population to read. Run `proofline connect gcp --installer` for the
+   read-only trust parameters. Find and describe `integration.gcp.create` for
+   GKE or `integration.gcp.evidence.create` for an evidence source (or run
+   `proofline connect gcp ... --wait`). Propose the connection with
+   `propose_change` and give the person its `approval_url` as a full URL on its
+   own line.
 2. After approval, read the organization with `get_configuration`. Find the new
    entry in `google_cloud_connections` and its `installer`. For GKE, agree on the
    exact namespaces first and read again with
@@ -250,8 +268,9 @@ verification; the installer runs with the person's own gcloud sign-in.
    permission belongs to the project's administrator. If this host cannot run
    commands, give the person the script and these commands instead.
 4. After installation, describe and propose `integration.gcp.verify` with the
-   connection ID as `parameters.conn_id`. Give the person its `approval_url` as a
-   full URL on its own line.
+   connection ID as `parameters.conn_id` (or run
+   `proofline connect verify CONNECTION_ID --provider gcp`). Give the person its
+   `approval_url` as a full URL on its own line.
    After approval, read the organization again and report the connection's
    `stage` or `verify_state` exactly as returned. Approval and installation alone
    do not establish evidence readiness; a pending, failed or empty check does not
@@ -336,3 +355,64 @@ environment's `AWS_EKS_EXPLICIT` evidence adapter, and nothing else.
    environment that selects the same cluster or namespace still reads through
    the namespace objects and the access entry, so the person keeps those while
    one does. Never run the commands yourself.
+
+### Connect an Azure subscription
+
+Proofline reads an Azure subscription through a read-only user-assigned managed
+identity with OpenID Connect workload federation (`https://accounts.google.com`
+issuer). Proofline never asks for or stores static client secrets. Connecting
+cloud access is sensitive: an administrator approves the connection and its
+verification in the browser.
+
+1. Check the person's active Azure CLI context and confirm the target Entra
+   tenant, subscription, and environment:
+
+   ```sh
+   az account show --query '{tenantId:tenantId,subscriptionId:id,name:name}' -o json
+   ```
+
+   Run `proofline connect azure --installer` or read the organization with
+   `get_configuration` to inspect `azure_installer.federation_subject` and the
+   required read-only parameters. If `federation_subject` is null, report the
+   unavailable reason and stop.
+2. Propose the connection with
+   `proofline connect azure --environment-id ENVIRONMENT_ID --tenant-id TENANT_ID --subscription-id SUBSCRIPTION_ID --client-id CLIENT_ID --resource-id RESOURCE_ID --wait`
+   (or describe and propose `integration.azure.create` with `propose_change`)
+   and give the person its `approval_url` as a full URL on its own line.
+3. After approval, read the organization with `get_configuration` and find the
+   new entry in `azure_connections`. If `installer.terraform` is null, report
+   `installer.unavailable_reason` and stop. Review the unedited Terraform
+   configuration with the person and get explicit confirmation before they apply
+   it in their own terminal with their own Azure credentials. Never edit the
+   federation subject, issuer, or read-only role scope, and never ask for a
+   client secret.
+4. After the federated managed identity is provisioned, verify it with
+   `proofline connect verify CONNECTION_ID --provider azure` (or describe and
+   propose `integration.azure.verify`) and give the person its `approval_url`
+   as a full URL on its own line. After approval, read the organization again
+   and report `verify_state` (`VERIFIED`, `PENDING`, or `REFUSED`) and any
+   detail exactly as returned.
+
+### Create and verify a Kian environment
+
+Cloud connections feed Kian only after they are linked to an environment bound
+to repositories across GitHub, GitHub Enterprise Server, or GitLab and Kian
+completes an authoritative inventory sync.
+
+1. List existing environments with `proofline env list` (or `list_environments`).
+2. Confirm the environment name, linked cloud connection IDs (and AWS region
+   when applicable), and bound repositories (`OWNER/REPO`, including GitLab
+   subgroups, or repository UUIDs) with the person.
+3. Propose creating or updating the environment with
+   `proofline env create --name NAME --connection ID[:REGION] --repo OWNER/REPO`
+   or `proofline env bind ENVIRONMENT_ID --repo OWNER/REPO --connection ID[:REGION]`
+   (or the catalog `environment.create` / `environment.update` operations). If
+   the command exits 2 or returns an `approval_url`, share the full URL on its
+   own line for administrator browser approval.
+4. After approval, poll Kian's inventory sync with
+   `proofline env status ENVIRONMENT_ID --wait` (or
+   `get_environment_sync_status`). Report the environment ready only when Kian
+   records `COMPLETE` with `qualified_for_authority: true` (exit 0 with
+   `--wait`). If status is `NOT_STARTED`, `RUNNING`, `FAILED`, or an
+   unqualified `COMPLETE`, report that exact state and any error detail; never
+   claim the environment sync or check is complete.
