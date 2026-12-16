@@ -16,11 +16,20 @@ Run every later command exactly as the ladder prints it: it carries the binary,
 service and organization this session must keep. The pointer printed after the
 ladder maps each step to its Proofline tool or command.
 
-If `init` exits 4 or reports a proxy or CA problem before sign-in, run
-`proofline doctor --env` in the same shell and directory, using the same
-executable and global options as `init`. Follow its proxy and CA advice, then
-rerun the original init command. If doctor names a corporate CA bundle to use,
-pass its path with `--ca-cert <FILE>` on the retry.
+If `init` stops before sign-in and prints a `doctor --env` command on standard
+error, run that command exactly as printed, in the same shell and directory. It
+already names the executable, service and CA bundle to use. Add no options it
+leaves out: a command with `--offline` omits a service address that `init`
+rejected, so keep it offline. If `init` exits 4 and prints no such command, as
+older releases do, run `proofline doctor --env` in the same shell and directory
+with the same executable and global options as `init`.
+
+Apply the fixes `doctor` reports, then retry the original `init` command once.
+Keep its organization options and sign-in mode, such as `--no-browser`, and
+change only what the fixes name: correct `--base-url`, or pass
+`--ca-cert <FILE>` when `doctor` names a CA bundle to use. If `init` exits 0
+after printing a fix, apply that fix without rerunning `init` or signing in
+again.
 
 If doctor reports a stale user MCP entry, follow its repair for the `proofline`
 entry under `mcpServers` in `.claude.json` inside `CLAUDE_CONFIG_DIR` when set,
@@ -78,8 +87,9 @@ Inventory readiness does not establish that an environment review ran.
 
 On request, call `list_environments` in the authorized organization. Follow
 `proofline-configure` for changes. For Google Cloud or Azure, choose
-the environment or wait for browser approval of the new environment and
-list again. Pass the saved ID as `input.environment_id` in the provider
+an existing environment or propose a new one through the catalog. For a new
+environment, wait for browser approval and list environments again. Pass
+the saved ID as `input.environment_id` in the provider
 proposal. Wait for browser approval of each change. Review the unedited
 installer with the person and get explicit confirmation before they run it
 in their own terminal. After installation, propose verification. For AWS,

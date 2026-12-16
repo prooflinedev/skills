@@ -69,19 +69,76 @@ To change a registry setting:
    organization, or take the repository's ID from `list_repositories` with its
    path as `search`. Use `method` `PATCH` with `input`
    `{"set": {"KEY": VALUE}}`, or `{"unset": ["KEY"]}` to inherit again.
-3. Show the plan's diff, validation and approval category, and ask the person.
-4. Only after the person agrees to that plan, call `apply_config` with the
-   same `repository_id`, `method` and `input`, the plan's `revision` as
-   `base_revision` and a new UUID as `request_id`, reused only to retry the same
-   call. With an `approval_url`, give it to the person as a full URL on its own
-   line and never apply it yourself. A stale `base_revision` needs a new
-   preview.
+3. Show the plan's diff, validation and approval category. Stop on a lock
+   or validation error. Ask the person to confirm the exact change and target.
+4. Only after confirmation, call `apply_config` for the same organization
+   and, if selected, the same `repository_id`. Keep the method and reviewed
+   patch unchanged. For a new [bot App exception](#allow-a-github-app),
+   move the verification details as shown below. Pass the plan's `revision`
+   as `base_revision` and a new UUID as `request_id`. Reuse that UUID only
+   for an identical retry. If the revision is stale, read again, preview
+   again and get fresh confirmation. If the response includes an
+   `approval_url`, give the person the full URL on its own line. Never
+   approve it yourself.
 5. When the repository's `.proofline.yaml` owns the key, the preview or the
    write refuses it as `key_owned_by_file` with the file's `path`, `line` and
    commit. Tell the person that only an edit to that line of that file changes
    the key, and propose no override. A `key_locked` refusal names the layer
    that locks the key; only that layer can change it.
-6. Read the setting again with `get_config` before reporting it.
+6. After the save, call `get_config` with `explain: true` for the same
+   target. Confirm the effective value and its source before reporting it.
+
+### Allow a GitHub App
+
+Use this procedure only for a GitHub organization or repository that supports
+bot exceptions. Skip it for GitLab. Check `get_config_schema` for the writable
+scope of `exclude_bots` and `allowed_bot_app_ids`. Read both with `get_config`
+and `explain: true`. Compare the target's saved `overrides` with the effective
+list and its source before proposing a change.
+
+- Keep every exception the person wants in the replacement list. Supply one
+  public GitHub App slug for each ID newly saved at this layer. If the target
+  already stores ID 12 and the person adds 17, set the list to `[12, 17]`
+  and verify only 17.
+- If the repository inherits the list and the person changes another filter,
+  omit both `allowed_bot_app_ids` and `filter_bot_apps` so inheritance continues.
+  If they choose to override the list, verify any inherited IDs they copy
+  into the new override.
+- Save new exceptions separately from changes that require approval.
+
+For example, the person wants to exclude bots at the organization except
+for the App with ID 17 and public slug `build`. The saved list is empty.
+Pass these arguments to `plan_config` in a single-organization connection.
+
+```json
+{
+  "method": "PATCH",
+  "input": {"set": {"exclude_bots": true, "allowed_bot_app_ids": [17]}},
+  "filter_bot_apps": [{"app_id": 17, "slug": "build"}]
+}
+```
+
+After the person confirms the preview, call `apply_config` with the plan
+revision and a fresh request UUID in place of the placeholders. Move
+`filter_bot_apps` inside `input`, beside `set`. It supplies verification
+details only. Never put it in `set`.
+
+```json
+{
+  "method": "PATCH",
+  "base_revision": "PLAN_REVISION",
+  "request_id": "NEW_UUID",
+  "input": {
+    "set": {"exclude_bots": true, "allowed_bot_app_ids": [17]},
+    "filter_bot_apps": [{"app_id": 17, "slug": "build"}]
+  }
+}
+```
+
+For a repository, include the same `repository_id` in both calls. Proofline
+checks the App and bot user with GitHub each time. If either check fails,
+stop and report the refusal. After saving, verify the exception list and
+its source with `get_config` and `explain: true`.
 
 ## Read and explain
 
@@ -168,16 +225,17 @@ connection. For AWS, [verify the role](#connect-an-aws-account) first.
    subgroups. If the environment exists, use its `environment_id`.
 2. If none fits, propose `proofline env create --name NAME --repo OWNER/REPO`.
    For AWS only, add `--connection ID:REGION` for the verified role.
-   With MCP, find the environment-creation operation in `list_operations`,
-   describe it and propose it with `external_key`,
+   With MCP, find the environment creation operation in `list_operations`.
+   Describe it and propose the change with `external_key`,
    `display_name`, `repositories` and `aws_connections` in `input`. Use an empty
    AWS list for Google Cloud or Azure. After approval, list again and read
    the saved `environment_id`. Stop if you cannot identify the environment.
 3. For an existing environment, change only the sets that need updating.
-   Find the environment-update operation in `list_operations`, then read it with
-   `proofline config describe <operation> --param env_id=ENVIRONMENT_ID --json`
-   or call `describe_operation` with
-   `parameters.env_id`. Each supplied set replaces the entire set.
+   Find the environment update operation with `proofline config operations`
+   or `list_operations`. Use the returned name in
+   `proofline config describe OPERATION --param env_id=ENVIRONMENT_ID --json`
+   or call `describe_operation` with `parameters.env_id`.
+   Each supplied set replaces the entire set.
    - For repositories, use `proofline env bind ENVIRONMENT_ID --repo OWNER/REPO`
      and repeat `--repo` for every repository to keep.
    - For AWS only, use `proofline env bind ENVIRONMENT_ID --connection ID:REGION`.
@@ -186,7 +244,7 @@ connection. For AWS, [verify the role](#connect-an-aws-account) first.
 
    Omit unchanged sets. The CLI writes workflow-only delivery repositories
    and AWS scopes with just an ID and region. To preserve other settings,
-   propose the environment-update operation with the full revised `repositories` or
+   propose the update with the full revised `repositories` or
    `aws_connections` from `current`, including all retained settings. Use
    `aws_connection_id` and `region` for a new AWS scope. Stop if you cannot
    preserve the existing configuration. After approval, check the saved sets.
@@ -202,8 +260,8 @@ Proofline reads an AWS account through a read-only IAM role named
    omission removes and what the person loses.
    Alarm forwarding is not part of this role.
 2. Propose `proofline connect aws --wait`, adding `--omitted-read READ` for
-   each omission. With MCP, find the AWS connection-creation operation in `list_operations`,
-   describe it and propose `{"omitted_reads": [...]}` or
+   each omission. With MCP, find the AWS connection creation operation in
+   `list_operations`. Describe it and propose `{"omitted_reads": [...]}` or
    `{"omitted_reads": []}` to read everything. An omitted field keeps a
    resumed pending connection's earlier choice.
 3. When they say they approved it, read the organization again. Its
@@ -231,9 +289,9 @@ Proofline reads an AWS account through a read-only IAM role named
    stack name, and never update or delete an existing stack. When creation fails,
    report the first failed stack event; a missing IAM permission belongs to whoever
    administers the account.
-5. After stack creation succeeds, find the AWS connection-verification operation
-   in `list_operations`, describe it and propose it
-   to record the account and verify the role. Pass the connection's `id` as
+5. After stack creation succeeds, find the AWS verification operation in
+   the catalog. Describe it and propose verification to record the account
+   and verify the role. Pass the connection's `id` as
    `parameters.conn_id` and `{"aws_account": "ACCOUNT", "applied": true}` as
    `input`. Use `propose_change` or `proofline config propose change.json`.
 6. After approval, read the organization again. Once `CONNECTED`,
@@ -418,8 +476,9 @@ verification in the browser.
    [choose the environment](#choose-the-kian-environment).
 2. Propose the connection with
    `proofline connect azure --environment-id ENVIRONMENT_ID --tenant-id TENANT_ID --subscription-id SUBSCRIPTION_ID --client-id CLIENT_ID --resource-id RESOURCE_ID --wait`.
-   Use the saved environment ID. With MCP, find the Azure connection-creation
-   operation in `list_operations`, describe it and propose it with that ID as `input.environment_id`.
+   With MCP, find the Azure connection creation operation in `list_operations`.
+   Describe it and propose the connection with the saved environment ID
+   as `input.environment_id`.
    Include `entra_tenant_id`, `subscription_id`, `managed_identity_client_id`
    and `managed_identity_resource_id` in the same `input`.
 3. After approval, read the organization with `get_configuration` and find the
@@ -430,9 +489,9 @@ verification in the browser.
    federation subject, issuer, or read-only role scope, and never ask for a
    client secret.
 4. After the federated managed identity is provisioned, verify it with
-   `proofline connect verify CONNECTION_ID --provider azure`. With MCP, find the
-   Azure connection-verification operation in `list_operations`, describe it and
-   propose it with the connection ID as `parameters.conn_id`.
+   `proofline connect verify CONNECTION_ID --provider azure`. With MCP, find
+   the Azure verification operation in `list_operations`. Describe it and
+   propose verification with the connection ID as `parameters.conn_id`.
    Give the person the full `approval_url` on its own line. After approval,
    read the organization again and report `verify_state` (`VERIFIED`,
    `PENDING`, or `REFUSED`) and any detail exactly as returned.
