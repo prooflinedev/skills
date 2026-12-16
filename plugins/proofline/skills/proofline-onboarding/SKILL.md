@@ -41,32 +41,52 @@ Report the GitHub App installed only when `init` prints
 
 ## Optional Rung 4: Cloud evidence and Kian environments
 
-Start Rung 4 only when the person asks for cloud evidence; code review needs
-none of it. Follow the `proofline-configure` skill for provider-specific
-installer and verification steps.
+Rung 1 is enough for a first review. Start Rung 4 only on request. Follow
+`proofline-configure` for the provider's installer and approval steps. Check
+the local account, project or subscription with the person first. Never ask
+for credentials. Give each `approval_url` to an administrator on its own line.
+Wait for approval and read back the change before continuing. Stop if the
+installer is unavailable. Review it unedited and get explicit confirmation
+before any cloud change.
 
-1. Check the person's local cloud CLI context first (`aws sts get-caller-identity`,
-   `gcloud config get-value project`, or `az account show`) and confirm the
-   target account, project, or subscription.
-2. Fetch Proofline's read-only trust parameters with
-   `proofline connect <aws|gcp|azure> --installer` and `get_configuration`.
-   Never ask for, accept, or store static cloud keys or client secrets.
-3. Review the unedited read-only trust installer (AWS IAM role CloudFormation
-   stack, GCP Workload Identity Federation script, or Azure federated managed
-   identity Terraform) and get explicit confirmation from the person before
-   creating trust in their cloud account.
-4. Propose and wait on the connection with
-   `proofline connect <aws|gcp|azure> ... --wait` (exit 2 prints an
-   administrator `approval_url` to share on its own line), then verify it with
-   `proofline connect verify CONNECTION_ID --provider <aws|gcp|azure>`.
-5. Check existing environments with `proofline env list` (or
-   `list_environments`), then create or bind a Kian environment across GitHub,
-   GitHub Enterprise Server, or GitLab with
-   `proofline env create --name NAME --connection ID[:REGION] --repo OWNER/REPO`
-   or `proofline env bind ENVIRONMENT_ID ...` (exit 2 prints `approval_url`).
-6. Poll Kian's first inventory sync with
-   `proofline env status ENVIRONMENT_ID --wait` (or
-   `get_environment_sync_status`). Report Rung 4 complete only when Kian
-   records a qualified `COMPLETE` receipt (`qualified_for_authority: true`).
-   Never report `NOT_STARTED`, `RUNNING`, `FAILED`, or an unqualified check as
-   complete.
+- **AWS.** Propose the connection with `proofline connect aws --wait`. After
+  approval, read the CloudFormation parameters, install the stack and wait
+  for it to finish. Propose recording the account and verifying the role.
+  Once `CONNECTED`, use `proofline env list` to choose an environment to bind
+  or create one with the role. Only AWS takes `--connection ID[:REGION]`.
+- **Google Cloud and Azure.** Run `proofline env list --json` first. Choose the
+  intended environment or propose
+  `proofline env create --name NAME --repo OWNER/REPO`. After approval, list
+  again and take the saved `environment_id`. Pass it to
+  `proofline connect gcp --environment-id ENVIRONMENT_ID` or
+  `proofline connect azure --environment-id ENVIRONMENT_ID` with
+  the remaining provider inputs and `--wait` from
+  `proofline-configure`. After approval, read the connection's installer.
+  The person runs the Google Cloud script or applies the Azure Terraform
+  before you propose verification. Check any required evidence binding.
+
+Before `proofline env bind`, read the current configuration. Each supplied
+set replaces its members. Include every repository or AWS connection and
+region to keep, preserve their settings and omit unchanged sets.
+
+Run `proofline env status ENVIRONMENT_ID --wait` for that environment. Report
+inventory ready only on a qualified `COMPLETE` receipt
+(`qualified_for_authority: true`). Otherwise report the returned state.
+Inventory readiness does not establish that an environment review ran.
+
+## Optional Rung 4 without a terminal
+
+On request, call `list_environments` in the authorized organization. Follow
+`proofline-configure` for changes. For Google Cloud or Azure, choose
+the environment or wait for browser approval of `environment.create` and
+list again. Pass the saved ID as `input.environment_id` in the provider
+proposal. Wait for browser approval of each change. Review the unedited
+installer with the person and get explicit confirmation before they run it
+in their own terminal. After installation, propose verification. For AWS,
+link the role to the environment only once `CONNECTED`. If a tool or installer
+is unavailable, stop and report what is missing. Never ask for credentials
+or sign-in output.
+
+Call `get_environment_sync_status` with `environment_id`. Only `COMPLETE`
+with `qualified_for_authority: true` means inventory is ready. This does
+not show that an environment review ran.
