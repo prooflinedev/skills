@@ -28,7 +28,7 @@ The skills hold instructions and configuration only, and they treat finding text
 
 ## Install with the Proofline CLI
 
-Claude Code, Codex, and other skill-based agents connect to Proofline's hosted MCP server and sign in through your browser. The CLI writes each agent's entry for it.
+Claude Code, Codex, and other skill-based agents connect to Proofline's hosted MCP server. Each agent asks you to sign in to Proofline through your browser, separately from the CLI.
 
 To set up an organization on macOS, Linux, or WSL, install the CLI and start setup in one command:
 
@@ -38,24 +38,43 @@ curl -fsSL https://proofline.sh/cli | sh -s -- --setup
 
 This runs `proofline init`. On macOS, Linux and WSL, the installer also registers MCP in the Claude Code, Cursor and Codex configuration it finds. If the CLI is already installed, run `proofline init` yourself. It signs you in with setup and configuration permissions, waits while you install the GitHub App if the organization has none, and prints the setup ladder: Rung 0 the sign-in, Rung 1 the first pull request review, and optional Rungs 2 to 4 for `.proofline.yaml`, Slack and cloud evidence. Setup can stop once Rung 1 is done. It exits 0 once it prints the ladder, and says the GitHub App is installed only when Proofline recorded the installation. For an organization with no GitHub App to record, such as one on GitLab, it points to `proofline setup status` instead. Setup needs an organization administrator. Approve the requested permissions in a browser where you signed in to Proofline within the last 24 hours.
 
-The installer does not run on native Windows, in PowerShell or `cmd`. On Windows on x86-64, follow [Windows](https://proofline.sh/docs/cli/#windows) in the CLI documentation: its PowerShell block downloads the latest release archive and extracts `proofline.exe` only after the archive's checksum and build attestation pass. Then start setup in PowerShell with the full path to the verified executable:
+### Set up on Windows
+
+The shell installer does not run in PowerShell or `cmd` on native Windows. On Windows x86-64, follow the [Windows instructions](https://proofline.sh/docs/cli/#windows). The PowerShell block checks the release archive's checksum and build attestation before extracting `proofline.exe`.
+
+Start setup in PowerShell with the verified executable. Replace the example path with the path where you saved it.
 
 ```powershell
 & "C:\Users\you\bin\proofline.exe" init
 ```
 
-If a setup prompt from the Proofline console gave organization options, keep them on that command, as in `& "C:\Users\you\bin\proofline.exe" init --org ORGANIZATION_ID --organization github/LOGIN`, and keep them when you retry. Use the same path for every later `proofline` command.
+If the console gave you organization options, keep them on the command and on retries, as in `& "C:\Users\you\bin\proofline.exe" init --org ORGANIZATION_ID --organization github/LOGIN`. The CLI signs you in, waits for you to install the GitHub App if required, and prints the setup ladder.
 
-On Windows, `init` registers no MCP entry. Connect your agent as a separate step: install the [Claude Code plugin](#claude-code), which needs `proofline.exe` in a folder on your `PATH`, or run `proofline agent install` for Codex, Cursor, Gemini CLI or Kiro, as in `& "C:\Users\you\bin\proofline.exe" agent install codex`. That command writes the executable's full path into the agent's configuration.
+For later CLI commands, including those a skill asks you to run, replace the leading `proofline` with `& "C:\Users\you\bin\proofline.exe"` using your own path.
 
-To review code without running setup, install the CLI and sign in with review permissions only:
+On Windows, `init` does not register an MCP server. Connect your agent separately. The hosted connection works without `proofline.exe` on your `PATH`.
+
+- For Claude Code, install the [Claude Code plugin](#claude-code). Run `/mcp` and choose `proofline` to sign in.
+- For Codex, run `& "C:\Users\you\bin\proofline.exe" agent install codex`. Confirm the preview to save the hosted server URL in the agent's configuration. The entry contains no executable path or token. Run `codex mcp login proofline` to sign in.
+- For Gemini CLI, Cursor or Kiro, replace `codex` in the install command with `gemini`, `cursor` or `kiro`. In Gemini CLI, run `/mcp auth proofline`. Cursor and Kiro open your browser the first time you use Proofline.
+
+### Start with review only
+
+To review code without running setup, install the CLI with `curl -fsSL https://proofline.sh/cli | sh` on macOS, Linux or WSL. On Windows, use the [verified executable](#set-up-on-windows) and skip `init`. Then sign in with review permissions only.
 
 ```sh
-curl -fsSL https://proofline.sh/cli | sh
 proofline login --scope reviews:read --scope findings:read --scope reviews:request --scope guidance:read
 ```
 
-To add setup permissions to that review sign-in later, run `proofline login --add-scope setup:write --add-scope org:configure`. `--add-scope` keeps the scopes the sign-in already holds. It does not install the GitHub App; `proofline init` does.
+When you're ready to set up the organization, run `proofline init`. It keeps your existing scopes and requests `setup:write`, `org:read` and `org:configure` in one browser approval. The optional steps for `.proofline.yaml`, Slack and cloud evidence need `org:read`.
+
+To add the same permissions without starting setup, use `--add-scope` for all three in one command. This keeps your existing scopes and asks for one browser approval.
+
+```sh
+proofline login --add-scope setup:write --add-scope org:read --add-scope org:configure
+```
+
+Signing in completes only Rung 0. If you used `login`, run `proofline init` when you want to continue. Install the GitHub App if prompted, then follow the instructions under Rung 1. Check `proofline setup status` to see when the first review has finished.
 
 The CLI keeps its credential in the operating system keychain. The plugin stores no token.
 
