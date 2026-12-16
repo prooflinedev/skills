@@ -78,7 +78,7 @@ Inventory readiness does not establish that an environment review ran.
 
 On request, call `list_environments` in the authorized organization. Follow
 `proofline-configure` for changes. For Google Cloud or Azure, choose
-the environment or wait for browser approval of `environment.create` and
+the environment or wait for browser approval of the new environment and
 list again. Pass the saved ID as `input.environment_id` in the provider
 proposal. Wait for browser approval of each change. Review the unedited
 installer with the person and get explicit confirmation before they run it

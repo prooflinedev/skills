@@ -168,13 +168,15 @@ connection. For AWS, [verify the role](#connect-an-aws-account) first.
    subgroups. If the environment exists, use its `environment_id`.
 2. If none fits, propose `proofline env create --name NAME --repo OWNER/REPO`.
    For AWS only, add `--connection ID:REGION` for the verified role.
-   With MCP, describe and propose `environment.create` with `external_key`,
+   With MCP, find the environment-creation operation in `list_operations`,
+   describe it and propose it with `external_key`,
    `display_name`, `repositories` and `aws_connections` in `input`. Use an empty
    AWS list for Google Cloud or Azure. After approval, list again and read
    the saved `environment_id`. Stop if you cannot identify the environment.
 3. For an existing environment, change only the sets that need updating.
-   Read `proofline config describe environment.update --param env_id=ENVIRONMENT_ID --json`
-   or call `describe_operation` for `environment.update` with
+   Find the environment-update operation in `list_operations`, then read it with
+   `proofline config describe <operation> --param env_id=ENVIRONMENT_ID --json`
+   or call `describe_operation` with
    `parameters.env_id`. Each supplied set replaces the entire set.
    - For repositories, use `proofline env bind ENVIRONMENT_ID --repo OWNER/REPO`
      and repeat `--repo` for every repository to keep.
@@ -184,7 +186,7 @@ connection. For AWS, [verify the role](#connect-an-aws-account) first.
 
    Omit unchanged sets. The CLI writes workflow-only delivery repositories
    and AWS scopes with just an ID and region. To preserve other settings,
-   propose `environment.update` with the full revised `repositories` or
+   propose the environment-update operation with the full revised `repositories` or
    `aws_connections` from `current`, including all retained settings. Use
    `aws_connection_id` and `region` for a new AWS scope. Stop if you cannot
    preserve the existing configuration. After approval, check the saved sets.
@@ -200,7 +202,7 @@ Proofline reads an AWS account through a read-only IAM role named
    omission removes and what the person loses.
    Alarm forwarding is not part of this role.
 2. Propose `proofline connect aws --wait`, adding `--omitted-read READ` for
-   each omission. With MCP, find `integration.aws.create` in `list_operations`,
+   each omission. With MCP, find the AWS connection-creation operation in `list_operations`,
    describe it and propose `{"omitted_reads": [...]}` or
    `{"omitted_reads": []}` to read everything. An omitted field keeps a
    resumed pending connection's earlier choice.
@@ -229,7 +231,8 @@ Proofline reads an AWS account through a read-only IAM role named
    stack name, and never update or delete an existing stack. When creation fails,
    report the first failed stack event; a missing IAM permission belongs to whoever
    administers the account.
-5. After stack creation succeeds, describe and propose `integration.aws.verify`
+5. After stack creation succeeds, find the AWS connection-verification operation
+   in `list_operations`, describe it and propose it
    to record the account and verify the role. Pass the connection's `id` as
    `parameters.conn_id` and `{"aws_account": "ACCOUNT", "applied": true}` as
    `input`. Use `propose_change` or `proofline config propose change.json`.
@@ -415,8 +418,8 @@ verification in the browser.
    [choose the environment](#choose-the-kian-environment).
 2. Propose the connection with
    `proofline connect azure --environment-id ENVIRONMENT_ID --tenant-id TENANT_ID --subscription-id SUBSCRIPTION_ID --client-id CLIENT_ID --resource-id RESOURCE_ID --wait`.
-   Use the saved environment ID. With MCP, describe and propose
-   `integration.azure.create` with that ID as `input.environment_id`.
+   Use the saved environment ID. With MCP, find the Azure connection-creation
+   operation in `list_operations`, describe it and propose it with that ID as `input.environment_id`.
    Include `entra_tenant_id`, `subscription_id`, `managed_identity_client_id`
    and `managed_identity_resource_id` in the same `input`.
 3. After approval, read the organization with `get_configuration` and find the
@@ -427,8 +430,9 @@ verification in the browser.
    federation subject, issuer, or read-only role scope, and never ask for a
    client secret.
 4. After the federated managed identity is provisioned, verify it with
-   `proofline connect verify CONNECTION_ID --provider azure`. With MCP, use
-   `integration.azure.verify` with the connection ID as `parameters.conn_id`.
+   `proofline connect verify CONNECTION_ID --provider azure`. With MCP, find the
+   Azure connection-verification operation in `list_operations`, describe it and
+   propose it with the connection ID as `parameters.conn_id`.
    Give the person the full `approval_url` on its own line. After approval,
    read the organization again and report `verify_state` (`VERIFIED`,
    `PENDING`, or `REFUSED`) and any detail exactly as returned.
