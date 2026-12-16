@@ -7,8 +7,10 @@ allowed-tools: Bash(proofline review:*), Bash(git rev-parse:*), mcp__plugin_proo
 # Fix Proofline findings
 
 Fixes (`get_fix_context`, `request_reverification` and `get_reverification`) are
-in private beta (`beta-fixes`). An organization administrator can request access
-in **Settings → Organization → Private beta** in the Proofline console. Reading
+in private beta (`beta-fixes`). To request access, an administrator of the
+organization opens **Settings → Workspace → General & Notifications → Private
+beta** in the Proofline console, selects **Show features in private beta** and
+chooses **Request access** for Fixes. Reading
 code findings (step 1a) and checking local changes with `proofline review --json`
 remain available outside that beta.
 
@@ -114,13 +116,19 @@ commit landed; read the head again, and never request re-verification of a commi
 you did not push.
 
 If `get_fix_context`, `request_reverification` or `get_reverification` is missing
-from the Proofline MCP tools, the organization is outside the Fixes beta: Proofline
-lists those tools only for admitted organizations. If any tool refuses with
-`PRIVATE_BETA_REQUIRED`, the organization is outside the beta as well. In either
-case, report what happened, tell the person that Fixes are in private beta
-(`beta-fixes`) and that an organization administrator can request access in
-**Settings → Organization → Private beta** in the Proofline console, and stop. Do
-not look for the tools elsewhere, retry or work around it.
+from the Proofline MCP tools, report that the Fixes tools are not available in this
+session, tell the person that Fixes are in private beta (`beta-fixes`), and stop.
+Do not say whether any organization is admitted: one MCP connection can serve
+several organizations, so a missing tool proves nothing about the pull request's
+organization.
+
+If a Fixes tool refuses with the MCP error code `PRIVATE_BETA_REQUIRED`, the
+organization selected for that call is outside the Fixes beta. Report the refusal
+and tell the person that an administrator of that organization can open
+**Settings → Workspace → General & Notifications → Private beta**, select **Show
+features in private beta** and choose **Request access** for Fixes. Then stop.
+
+In both cases, do not look for the tools elsewhere, retry or work around it.
 
 If the person lacks GitHub write access, `request_reverification` refuses.
 Report the refusal and stop.
