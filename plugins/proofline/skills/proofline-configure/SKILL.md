@@ -25,11 +25,13 @@ missing, follow the `proofline-onboarding` skill to install it.
 
 ## Sign-in
 
-The tools need a sign-in with `setup:write` and `org:configure`, which an
-organization administrator approves in the browser. When a tool refuses with
-`NOT_AUTHENTICATED` or `NOT_AUTHORIZED`, tell the person its `message` and stop
-calling the tools. When the sign-in lacks a permission, ask the person to run
-`proofline init` and approve it; do not run it for them.
+The tools need a sign-in with `setup:write`, `org:read` and `org:configure`,
+which an organization administrator approves in the browser. When a tool refuses
+with `NOT_AUTHENTICATED` or `NOT_AUTHORIZED`, tell the person its `message` and
+stop calling the tools. When the sign-in lacks a permission, ask the person to
+run `/mcp` in Claude Code, select the Proofline server and sign in again,
+approving `org:read` and `org:configure`. The plugin keeps its own sign-in, so
+a CLI sign-in such as `proofline init` does not repair it.
 
 ## Check a repository file draft
 

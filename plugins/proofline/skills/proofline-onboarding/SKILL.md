@@ -16,13 +16,12 @@ Run every later command exactly as the ladder prints it: it carries the binary,
 service and organization this session must keep. The pointer printed after the
 ladder maps each step to its Proofline tool or command.
 
-If `init` stops before sign-in and prints a `doctor --env` command on standard
-error, run that command exactly as printed, in the same shell and directory. It
-already names the executable, service and CA bundle to use. Add no options it
-leaves out: a command with `--offline` omits a service address that `init`
-rejected, so keep it offline. If `init` exits 4 and prints no such command, as
-older releases do, run `proofline doctor --env` in the same shell and directory
-with the same executable and global options as `init`.
+If `init` prints a `doctor --env` command on standard error, either before
+sign-in or on a `hint:` line after the network or a proxy stopped sign-in, run
+that command exactly as printed, in the same shell and directory. It already
+names the executable, service and CA bundle to use. Add no options it leaves
+out: a command with `--offline` omits a service address that `init` rejected,
+so keep it offline.
 
 Apply the fixes `doctor` reports, then retry the original `init` command once.
 Keep its organization options and sign-in mode, such as `--no-browser`, and
