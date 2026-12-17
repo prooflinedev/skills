@@ -29,9 +29,17 @@ The tools need a sign-in with `setup:write`, `org:read` and `org:configure`,
 which an organization administrator approves in the browser. When a tool refuses
 with `NOT_AUTHENTICATED` or `NOT_AUTHORIZED`, tell the person its `message` and
 stop calling the tools. When the sign-in lacks a permission, ask the person to
-run `/mcp` in Claude Code, select the Proofline server and sign in again,
-approving `org:read` and `org:configure`. The plugin keeps its own sign-in, so
-a CLI sign-in such as `proofline init` does not repair it.
+sign in to the Proofline MCP server again in their agent, approving `org:read`
+and `org:configure`:
+
+- Claude Code: run `/mcp`, select the Proofline server and sign in again.
+- Codex: run `codex mcp login proofline` in a terminal.
+- Gemini CLI: run `/mcp auth proofline`.
+- Cursor or Kiro: follow the browser prompt the agent opens when it next uses
+  Proofline.
+
+Each agent keeps its own MCP sign-in, so a CLI sign-in such as
+`proofline init` does not repair it.
 
 ## Check a repository file draft
 
@@ -49,11 +57,12 @@ nothing about which settings are currently in effect.
 1. Look up a key with `get_config_schema`. It gives each key's default, JSON
    Schema, writable scopes, approval category and whether `.proofline.yaml`
    may set it.
-2. Read current values with `get_config` and `explain: true`. Leave out
-   `repository` to read the organization. For a repository, pass its full
-   path, including any subgroups, as `repository`, from
-   `git remote get-url origin` or from the person. Read only repositories the
-   sign-in reaches; when the read refuses one, report its `message`.
+2. Read current values with `get_config` and `explain: true`. For a repository,
+   get its full path from `git remote get-url origin` or the person. Pass it
+   as `repository`. Keep every GitLab subgroup, as in `acme/platform/infra/api`.
+   If you already know the repository's UUID, you can pass it as
+   `repository_id` instead. Never pass both. For the organization, omit both
+   fields on every call. If the read fails, report its `message` and stop.
 3. With `explain`, each value's `source` names the Proofline default, the
    stored layer with its revision and author, or the file with its commit and
    line. A `lock_owner` locks the key and a `file_owner` line in
@@ -67,21 +76,21 @@ nothing about which settings are currently in effect.
 To change a registry setting:
 
 1. Show the setting, its current value and its source, and the new value.
-2. Preview it with `plan_config`. Leave out `repository_id` for the
-   organization, or take the repository's ID from `list_repositories` with its
-   path as `search`. Use `method` `PATCH` with `input`
-   `{"set": {"KEY": VALUE}}`, or `{"unset": ["KEY"]}` to inherit again.
+2. Preview it with `plan_config`. For a repository, reuse the exact
+   `repository` path or `repository_id` from `get_config`. Set `method` to
+   `PATCH` and `input` to `{"set": {"KEY": VALUE}}` or, to inherit again,
+   `{"unset": ["KEY"]}`.
 3. Show the plan's diff, validation and approval category. Stop on a lock
    or validation error. Ask the person to confirm the exact change and target.
 4. Only after confirmation, call `apply_config` for the same organization
-   and, if selected, the same `repository_id`. Keep the method and reviewed
-   patch unchanged. For a new [bot App exception](#allow-a-github-app),
-   move the verification details as shown below. Pass the plan's `revision`
-   as `base_revision` and a new UUID as `request_id`. Reuse that UUID only
-   for an identical retry. If the revision is stale, read again, preview
-   again and get fresh confirmation. If the response includes an
-   `approval_url`, give the person the full URL on its own line. Never
-   approve it yourself.
+   and reuse the preview's `repository` path or `repository_id` if present.
+   Keep the method and reviewed patch unchanged. For a new
+   [bot App exception](#allow-a-github-app), move the verification details
+   as shown below. Pass the plan's `revision` as `base_revision` and a new
+   UUID as `request_id`. Reuse that UUID only for an identical retry.
+   If the revision is stale, read again, preview again and get fresh
+   confirmation. If the response includes an `approval_url`, give the person
+   the full URL on its own line. Never approve it yourself.
 5. When the repository's `.proofline.yaml` owns the key, the preview or the
    write refuses it as `key_owned_by_file` with the file's `path`, `line` and
    commit. Tell the person that only an edit to that line of that file changes
@@ -108,12 +117,14 @@ list and its source before proposing a change.
   into the new override.
 - Save new exceptions separately from changes that require approval.
 
-For example, the person wants to exclude bots at the organization except
-for the App with ID 17 and public slug `build`. The saved list is empty.
-Pass these arguments to `plan_config` in a single-organization connection.
+For example, the person wants to exclude bots in `acme/api` except for the
+App with ID 17 and public slug `build`. The saved list is empty. On a
+single-organization connection, call `plan_config` with the same `repository`
+path you used for `get_config`.
 
 ```json
 {
+  "repository": "acme/api",
   "method": "PATCH",
   "input": {"set": {"exclude_bots": true, "allowed_bot_app_ids": [17]}},
   "filter_bot_apps": [{"app_id": 17, "slug": "build"}]
@@ -127,6 +138,7 @@ details only. Never put it in `set`.
 
 ```json
 {
+  "repository": "acme/api",
   "method": "PATCH",
   "base_revision": "PLAN_REVISION",
   "request_id": "NEW_UUID",
@@ -137,10 +149,9 @@ details only. Never put it in `set`.
 }
 ```
 
-For a repository, include the same `repository_id` in both calls. Proofline
-checks the App and bot user with GitHub each time. If either check fails,
-stop and report the refusal. After saving, verify the exception list and
-its source with `get_config` and `explain: true`.
+Proofline checks the App and bot user with GitHub each time. If either check
+fails, stop and report the refusal. After saving, call `get_config` with
+`repository: "acme/api"` and `explain: true` to verify the list and its source.
 
 ## Read and explain
 

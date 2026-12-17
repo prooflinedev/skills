@@ -10,10 +10,13 @@ allowed-tools: Bash(git remote get-url:*), mcp__plugin_proofline_proofline__get_
    Keep all subgroup segments. Use the Proofline organization authorized for
    that host. If the organization is unclear, confirm it before continuing.
 2. Call `get_review_guidance` with that repository. It needs the `guidance:read`
-   scope. If it is refused for scope, ask the person to run
-   `proofline login --add-scope guidance:read`, which keeps the scopes they
-   already hold. If the sign-in expired or was revoked, ask them to run
-   `proofline status` and then the sign-in command it names.
+   scope. If it is refused for scope, or the sign-in expired or was revoked,
+   ask the person to sign in to the Proofline MCP server again in their agent,
+   approving `guidance:read`: run `/mcp` in Claude Code and select the
+   Proofline server, `codex mcp login proofline` in Codex, or
+   `/mcp auth proofline` in Gemini CLI. Cursor and Kiro open a browser prompt
+   when they next use Proofline. Each agent keeps its own MCP sign-in, so a CLI
+   sign-in such as `proofline login` does not repair it.
 3. Keep the returned review instructions and each linked environment's review
    focus in mind while you plan and write the change. Approved preferences are a
    legacy part: use them only when the response returns them.
