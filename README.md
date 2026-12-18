@@ -130,7 +130,7 @@ The `allowed-tools` lines in the skills apply to Claude Code only. Other agents 
 
 ## Install with the hosted MCP server
 
-The Gemini CLI extension and Antigravity plugin connect directly to Proofline's hosted MCP server at `https://proofline.sh/mcp` through OAuth. They need no Proofline CLI, copied token, or client secret. Both integrations add the hosted tools only and do not install the Claude Code skills or local-review command.
+The Gemini CLI extension and Antigravity plugin connect directly to Proofline's hosted MCP server at `https://proofline.sh/mcp` through OAuth. They connect without the Proofline CLI, a copied token or a client secret. Both add the hosted tools and three [skills](#skills): `proofline-onboarding`, `proofline-configure` and `proofline-guidance`. Neither adds the review or fix-findings skill or the local-review command. The onboarding skill runs `proofline init`, so [install the CLI](#install-with-the-proofline-cli) before you set up an organization.
 
 During browser authentication, choose an organization and the permissions needed for your task. Setup requires an organization administrator and a recent browser sign-in. Sensitive changes, including cloud access, require separate browser approval in Proofline.
 
@@ -142,7 +142,7 @@ Install the extension from this repository:
 gemini extensions install https://github.com/prooflinedev/skills
 ```
 
-Restart Gemini CLI, then run `/mcp auth proofline` and approve access in your browser.
+Restart Gemini CLI, then run `/mcp auth proofline` and approve access in your browser. Gemini CLI uses a Proofline skill when your request matches its description. Run `/skills list` to see the three skills.
 
 An existing `proofline` server in Gemini CLI settings takes precedence over the extension. Use `/mcp list` to check which connection is active.
 

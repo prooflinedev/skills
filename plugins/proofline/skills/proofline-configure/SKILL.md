@@ -178,8 +178,9 @@ fails, stop and report the refusal. After saving, call `get_config` with
    - `OPERATION`: offer the `repair` operation.
    - `CONFIG`: preview the `repair` keys with `plan_config` at its scope, then
      save the reviewed plan with `apply_config`.
-   - `GITHUB`: name the step and its owner at the organization's code host,
-     such as a GitHub organization owner or a GitLab group Owner.
+   - `GITHUB`: name the step and the host in `code_host.host`. Use
+     `code_host.provider` to identify whom to ask. For `github`, ask a GitHub
+     organization owner on that host. For `gitlab`, ask a GitLab group Owner.
    - `CLOUD_ACCOUNT`: name the step and its cloud account owner.
    - `CONSOLE`: name the step and its console owner.
    - `WAITING_ON_PROOFLINE`: say Proofline is still working.

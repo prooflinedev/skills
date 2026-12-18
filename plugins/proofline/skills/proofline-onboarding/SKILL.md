@@ -74,11 +74,11 @@ before any cloud change.
   before you propose verification. Check any required evidence binding.
 
 Before `proofline env bind`, read the current configuration. Each supplied
-set replaces its members. Include every repository or AWS connection and
-region to keep, and omit unchanged sets. A repository listed again keeps its
-stored participation, environment names and `workflow_only` value; a new one
-joins as `DELIVERY` with `workflow_only: true`. Restate each kept AWS
-connection's region yourself.
+set replaces its members. Include every repository or AWS connection to keep
+and omit unchanged sets. A repository listed again keeps its participation,
+environment names and `workflow_only` value. A new one joins as `DELIVERY`
+with `workflow_only: true`. Each retained AWS connection keeps its ECS, ECR
+and RDS scopes. Restate each region to keep with `--connection ID:REGION`.
 
 Run `proofline env status ENVIRONMENT_ID --wait` for that environment. Report
 inventory ready only on a qualified `COMPLETE` receipt
@@ -102,3 +102,11 @@ or sign-in output.
 Call `get_environment_sync_status` with `environment_id`. Only `COMPLETE`
 with `qualified_for_authority: true` means inventory is ready. This does
 not show that an environment review ran.
+
+To report Rung 4, read `get_setup_status` with the same `organization_id`
+and find the `cloud_evidence` entry in `rungs`. Report Rung 4 complete only
+when its `state` is `complete`, whatever one environment's sync status says.
+`in_progress` means a connection or inventory sync is underway,
+`attention_required` that a cloud connection needs attention, and
+`not_started` that Proofline has no record of a connection. If the entry is
+missing, report Rung 4 as unknown.
