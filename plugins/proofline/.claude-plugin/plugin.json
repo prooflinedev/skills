@@ -1,7 +1,7 @@
 {
   "name": "proofline",
-  "version": "2.0.9",
-  "description": "Review local changes with Proofline before a push, read a pull request's findings, fix findings and request re-verification (private beta), read the enterprise and organization review rules Proofline applies and follow the repository's own rule files, run Proofline setup and change an organization's Proofline settings.",
+  "version": "2.0.10",
+  "description": "Review local changes with Proofline before a push, read the findings on a pull request or merge request, fix findings and request re-verification (private beta), read the enterprise and organization review rules Proofline applies and follow the repository's own rule files, run Proofline setup and change an organization's Proofline settings.",
   "author": { "name": "Proofline", "url": "https://proofline.sh" },
   "homepage": "https://proofline.sh/docs/coding-agents/",
   "repository": "https://github.com/prooflinedev/skills",

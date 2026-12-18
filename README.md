@@ -29,15 +29,26 @@ The skills hold instructions and configuration only, and they treat finding text
 
 ## Install with the Proofline CLI
 
-Claude Code, Codex, and other skill-based agents connect to Proofline's hosted MCP server. Each agent asks you to sign in to Proofline through your browser, separately from the CLI.
+To [start with review only](#start-with-review-only), skip `init`. To set up an organization, check who can approve access for your provider.
 
-To set up an organization on macOS, Linux, or WSL, install the CLI and start setup in one command:
+- **GitHub.** Sign in as a GitHub organization administrator. If the GitHub App is missing, `proofline init` waits while you install it or a GitHub organization owner approves your request. The CLI reports the App as installed only once Proofline records it.
+- **GitLab.** If your deployment offers GitLab connections, sign in as a GitLab root group Owner. [Connect the group](https://proofline.sh/help/connect-a-gitlab-group/) and select the project you want reviewed.
+
+When prompted, approve setup and configuration permissions in a browser where you signed in to Proofline within the last 24 hours. If the console gave you an `init` command, keep its organization options on every attempt. The `--organization` value is `github/LOGIN` or `gitlab/GROUP_PATH`.
+
+### Set up on macOS, Linux or WSL
+
+With Git on your `PATH`, run this command to install the CLI, register the hosted MCP server and start `proofline init`.
 
 ```sh
 curl -fsSL https://proofline.sh/cli | sh -s -- --setup
 ```
 
-This runs `proofline init`. On macOS, Linux and WSL, the installer also registers MCP in the Claude Code, Cursor and Codex configuration it finds. If the CLI is already installed, run `proofline init` yourself. It signs you in with setup and configuration permissions, waits while you install the GitHub App if the organization has none, and prints the setup ladder: Rung 0 the sign-in, Rung 1 the first pull request review, and optional Rungs 2 to 4 for `.proofline.yaml`, Slack and cloud evidence. Connecting Slack requires admission to the Slack private beta. Setup can stop once Rung 1 is done. It exits 0 once it prints the ladder, and says the GitHub App is installed only when Proofline recorded the installation. For an organization with no GitHub App to record, such as one on GitLab, it points to `proofline setup status` instead. Setup needs an organization administrator. Approve the requested permissions in a browser where you signed in to Proofline within the last 24 hours.
+The installer checks for Claude Code, Cursor, Codex, Gemini CLI and Kiro. With `--setup`, you allow it to register Proofline without a separate prompt for each agent. It skips agents with no existing profile. If it can't write an entry, it prints the reason and a command to preview the entry, then continues. If the Claude Code plugin already provides the server, the installer skips the extra entry.
+
+Restart your agent or reload MCP. Each agent asks you to sign in through your browser separately from the CLI.
+
+If you already have the CLI, run `proofline init` for setup. To connect an agent separately, run `proofline agent install CLIENT` with `claude-code`, `cursor`, `codex`, `gemini` or `kiro` in place of `CLIENT`. The CLI previews the entry and asks you to confirm before saving it.
 
 ### Set up on Windows
 
@@ -49,8 +60,6 @@ Start setup in PowerShell with the verified executable. Replace the example path
 & "C:\Users\you\bin\proofline.exe" init
 ```
 
-If the console gave you organization options, keep them on the command and on retries, as in `& "C:\Users\you\bin\proofline.exe" init --org ORGANIZATION_ID --organization github/LOGIN`. The CLI signs you in, waits for you to install the GitHub App if required, and prints the setup ladder.
-
 For later CLI commands, including those a skill asks you to run, replace the leading `proofline` with `& "C:\Users\you\bin\proofline.exe"` using your own path.
 
 On Windows, `init` does not register an MCP server. Connect your agent separately. The hosted connection works without `proofline.exe` on your `PATH`.
@@ -58,6 +67,15 @@ On Windows, `init` does not register an MCP server. Connect your agent separatel
 - For Claude Code, install the [Claude Code plugin](#claude-code). Run `/mcp` and choose `proofline` to sign in.
 - For Codex, run `& "C:\Users\you\bin\proofline.exe" agent install codex`. Confirm the preview to save the hosted server URL in the agent's configuration. The entry contains no executable path or token. Run `codex mcp login proofline` to sign in.
 - For Gemini CLI, Cursor or Kiro, replace `codex` in the install command with `gemini`, `cursor` or `kiro`. In Gemini CLI, run `/mcp auth proofline`. Cursor and Kiro open your browser the first time you use Proofline.
+
+### Get your first review
+
+Exit code 0 means `proofline init` printed the setup ladder. Rung 0 confirms CLI sign-in. Check Rung 1 for the first review.
+
+- **GitHub.** Choose an eligible pull request in a repository the App can read. Follow the Rung 1 instructions to request a review using the repository name and pull request number.
+- **GitLab.** Check the group connection and project selection with `proofline setup status`. Once Proofline can read the selected project, follow Rung 1 to choose a merge request. To request its review, you need at least the Developer role on the project. Pass the full project path to `--repo` and the merge request IID (the number after `!`) to `--pr`.
+
+Run `proofline setup status` to check progress. You can stop when Rung 1 shows a completed review. Rungs 2 to 4 are optional and cover `.proofline.yaml`, Slack and cloud evidence. They require `org:read`. Connecting Slack also requires admission to the Slack private beta.
 
 ### Start with review only
 
@@ -67,7 +85,7 @@ To review code without running setup, install the CLI with `curl -fsSL https://p
 proofline login --scope reviews:read --scope findings:read --scope reviews:request --scope guidance:read
 ```
 
-When you're ready to set up the organization, run `proofline init`. It keeps your existing scopes and requests `setup:write`, `org:read` and `org:configure` in one browser approval. The optional steps for `.proofline.yaml`, Slack and cloud evidence need `org:read`, and connecting Slack also requires admission to the Slack private beta.
+When you're ready to set up the organization, run `proofline init`. It keeps your existing scopes and requests `setup:write`, `org:read` and `org:configure` in one browser approval.
 
 To add the same permissions without starting setup, use `--add-scope` for all three in one command. This keeps your existing scopes and asks for one browser approval.
 
@@ -75,9 +93,9 @@ To add the same permissions without starting setup, use `--add-scope` for all th
 proofline login --add-scope setup:write --add-scope org:read --add-scope org:configure
 ```
 
-Signing in completes only Rung 0. If you used `login`, run `proofline init` when you want to continue. Install the GitHub App if prompted, or on GitLab follow the group connection and project selection that `proofline setup status` reports, then follow the instructions under Rung 1. Check `proofline setup status` to see when the first review has finished.
+`login` completes only Rung 0. Run `proofline init` to continue to [your first review](#get-your-first-review).
 
-The CLI keeps its credential in the operating system keychain. The plugin stores no token.
+The CLI keeps its credential in the operating system keychain when available. The plugin stores no token.
 
 ### Claude Code
 
@@ -145,7 +163,7 @@ Antigravity asks before MCP calls. An authenticated server does not by itself ap
 
 - `proofline-review`: reviews the checkout's local changes before a push, or a GitHub pull request or GitLab merge request you name by number, and presents findings by severity. When local review is unavailable, it reads the findings of the newest review of `HEAD`. In Claude Code, it also runs as `/proofline:review`.
 - `proofline-guidance`: reads the repository's review guidance before a large edit.
-- `proofline-fix-findings`: guides fixes for a GitHub pull request's or GitLab merge request's open environment findings, migration compatibility findings, and code findings with a kept check. Re-verification refuses for a merge request, because it checks write access on GitHub. Fixes (`get_fix_context`, `request_reverification`, and `get_reverification`) are in private beta (`beta-fixes`); an administrator of the organization can request access in the Proofline console under **Settings → Workspace → General & Notifications → Private beta**, by selecting **Show features in private beta** and choosing **Request access** for Fixes. Before the push it shows the recorded test command from the fix context when one is available. After the push it asks Proofline to re-verify the findings against that commit; migration compatibility and kept checks run on the pushed head. The skill reports a finding fixed only when the result says `RESOLVED_VERIFIED`, and stops at its cap. It also stops when the Fixes tools are missing from the MCP tool list, without naming an organization's admission because one connection can serve several organizations, and when a call refuses with the MCP error code `PRIVATE_BETA_REQUIRED`, which applies to the organization selected for that call.
+- `proofline-fix-findings`: guides fixes for a GitHub pull request's or GitLab merge request's open environment findings, migration compatibility findings, and code findings with a kept check. Re-verification needs GitHub write access to the repository, or the Developer role or higher on the GitLab project. Fixes (`get_fix_context`, `request_reverification`, and `get_reverification`) are in private beta (`beta-fixes`); an administrator of the organization can request access in the Proofline console under **Settings → Workspace → General & Notifications → Private beta**, by selecting **Show features in private beta** and choosing **Request access** for Fixes. Before the push it shows the recorded test command from the fix context when one is available. After the push it asks Proofline to re-verify the findings against that commit; migration compatibility and kept checks run on the pushed head. The skill reports a finding fixed only when the result says `RESOLVED_VERIFIED`, and stops at its cap. It also stops when the Fixes tools are missing from the MCP tool list, without naming an organization's admission because one connection can serve several organizations, and when a call refuses with the MCP error code `PRIVATE_BETA_REQUIRED`, which applies to the organization selected for that call.
 - `proofline-onboarding`: runs `proofline init` and follows the setup ladder it prints. It signs you in and, on GitHub, waits while you install the GitHub App and reports the App installed only when `init` says Proofline recorded it. On GitLab, it reports the group connection, the project selection and the first merge request review. It stops once your first review is done unless you ask for `.proofline.yaml`, Slack or cloud evidence. Connecting Slack requires admission to the Slack private beta. It reads every setting and rule from Proofline's tools, not from its own text.
 - `proofline-configure`: changes the settings of an organization that Proofline already reviews. It reads the configuration and uses each problem’s clearance owner to offer a setting change, name a GitHub or cloud-account step, point to the supplied console action, or explain that Proofline is still working. While Proofline is working it proposes nothing and reads again when you ask. An unknown clearance is explained without a proposal. It proposes each change with the repository files behind any inferred value, applies an ordinary change once you agree, and gives you the approval link for a sensitive change. An organization administrator approves a sensitive change in the browser. It reads registry settings, their sources, ignored `.proofline.yaml` keys and repository overrides with Proofline's settings tools, previews a change and applies it only after you agree to the preview, and names the file and line when `.proofline.yaml` owns a key. Connections and secret-bearing settings go through Proofline's catalog tools. Its Google Cloud recipe proposes a connection for administrator approval, reads the shared console installer, checks the person's selected gcloud project and has the person run the script unedited in their own terminal, then proposes verification and reports the next read's state. Installer reads expose deployment-owned public trust coordinates, never credentials.
 

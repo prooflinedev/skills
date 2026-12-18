@@ -75,7 +75,10 @@ before any cloud change.
 
 Before `proofline env bind`, read the current configuration. Each supplied
 set replaces its members. Include every repository or AWS connection and
-region to keep, preserve their settings and omit unchanged sets.
+region to keep, and omit unchanged sets. A repository listed again keeps its
+stored participation, environment names and `workflow_only` value; a new one
+joins as `DELIVERY` with `workflow_only: true`. Restate each kept AWS
+connection's region yourself.
 
 Run `proofline env status ENVIRONMENT_ID --wait` for that environment. Report
 inventory ready only on a qualified `COMPLETE` receipt
