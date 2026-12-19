@@ -9,7 +9,7 @@ connection. For AWS, [verify the role](#connect-an-aws-account) first.
    environment and repositories with the person. Use repository UUIDs or
    full paths on GitHub, GitHub Enterprise Server or GitLab, including
    subgroups. If the environment exists, use its `environment_id`.
-2. If none fits, propose `proofline env create --name NAME --repo OWNER/REPO`.
+2. If none fits, propose `proofline env create --name NAME --repo REPOSITORY_PATH`.
    For AWS only, add `--connection ID:REGION` for the verified role.
    With MCP, find the environment creation operation in `list_operations`.
    Describe it and propose the change with `external_key`,
@@ -22,18 +22,19 @@ connection. For AWS, [verify the role](#connect-an-aws-account) first.
    `proofline config describe OPERATION --param env_id=ENVIRONMENT_ID --json`
    or call `describe_operation` with `parameters.env_id`.
    Each supplied set replaces the entire set.
-   - For repositories, use `proofline env bind ENVIRONMENT_ID --repo OWNER/REPO`
-     and repeat `--repo` for every repository to keep.
+   - For repositories, use `proofline env bind ENVIRONMENT_ID --repo REPOSITORY_PATH`
+     and repeat `--repo` for every repository to keep, by full path or UUID.
    - For AWS only, use `proofline env bind ENVIRONMENT_ID --connection ID:REGION`.
      Repeat `--connection ID[:REGION]` for every retained connection, keeping
      its region. Never put a Google Cloud or Azure ID in `aws_connections`.
 
-   Omit unchanged sets. The CLI writes workflow-only delivery repositories
-   and AWS scopes with just an ID and region. To preserve other settings,
-   propose the update with the full revised `repositories` or
-   `aws_connections` from `current`, including all retained settings. Use
-   `aws_connection_id` and `region` for a new AWS scope. Stop if you cannot
-   preserve the existing configuration. After approval, check the saved sets.
+   Omit unchanged sets. `env bind` keeps the stored settings of each
+   retained repository and AWS connection and gives defaults only to new
+   entries. Without a terminal, propose the update through MCP with the full
+   revised `repositories` or `aws_connections` from `current`, including all
+   retained settings. Use `aws_connection_id` and `region` for a new AWS
+   scope. On that path, stop if you cannot preserve the existing
+   configuration. After approval, check the saved sets.
 
 ## Connect an AWS account
 
