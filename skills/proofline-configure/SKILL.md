@@ -85,6 +85,23 @@ nothing about which settings are currently in effect.
    `list_config_overrides`, with `key` to list those that override one key.
    Pass `next_cursor` as `cursor` until it is null and add counts across pages.
 
+Explain these settings separately. For each key, use its own `value`,
+`source` and any `lock_owner` or `file_owner` from the same read.
+
+- Verbosity (`strictness`) controls only how selective Proofline is about
+  findings and how much impact they need to warrant reporting.
+- Max inline comments (`inline_comment_ceiling`) sets a hard maximum of
+  1 to 50 inline comments per review. Its default is 25.
+- Active follow-up comment limit (`follow_up_inline_comment_limit`) counts
+  active, unresolved follow-up threads from automatic reviews of later
+  pushes. It ranges from 0 to 50 and defaults to 10.
+
+A `.proofline.yaml` that sets only `strictness` owns only that key. It
+neither supplies nor owns either limit. An explicit limit stays explicit
+even when it matches the default. For example, if the repository sets the
+ceiling to 25 and the follow-up limit of 10 cites `defaults`, credit the
+repository for the ceiling and Proofline for the follow-up limit.
+
 To change a registry setting:
 
 1. Show the setting, its current value and its source, and the new value.
@@ -95,8 +112,18 @@ To change a registry setting:
    Developer role and this agent's approval of `org:configure`. Set `method` to
    `PATCH` and `input` to `{"set": {"KEY": VALUE}}` or, to inherit again,
    `{"unset": ["KEY"]}`.
-3. Show the plan's diff, validation and approval category. Stop on a lock
-   or validation error. Ask the person to confirm the exact change and target.
+3. Show the plan's validation and approval categories. Report only the
+   `diff` entries that `plan_config` returns. Stop on a lock or validation
+   error.
+   - If the only edit is `strictness` from `LOW` to `HIGH`, report only
+     that Verbosity change.
+   - If the plan also edits `inline_comment_ceiling` or
+     `follow_up_inline_comment_limit`, report that override separately.
+     Show the returned `before` and `after` for `override` and `effective`
+     when visible. A `derived` entry describes only an effective change.
+
+   Never calculate a default or limit locally or propose saving an
+   inherited value. Ask the person to confirm the exact change and target.
 4. Only after confirmation, call `apply_config` for the same organization
    and reuse the preview's `repository` path or `repository_id` if present.
    Keep the method and reviewed patch unchanged. For a new
