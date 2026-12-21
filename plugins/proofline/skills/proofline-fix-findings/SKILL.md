@@ -1,7 +1,7 @@
 ---
 name: proofline-fix-findings
 description: Fix a GitHub pull request's or GitLab merge request's open Proofline environment findings, migration compatibility findings and code findings with a kept check, show any recorded test command before the push, and ask Proofline to re-verify them after the push (Fixes private beta). Use when asked to fix what Proofline found on a pull request or merge request.
-allowed-tools: Bash(proofline review:*), Bash(git rev-parse:*), mcp__plugin_proofline_proofline__list_open_findings, mcp__plugin_proofline_proofline__get_fix_context, mcp__plugin_proofline_proofline__get_reverification
+allowed-tools: Bash(proofline review:*) Bash(git rev-parse:*) mcp__proofline__list_open_findings mcp__proofline__get_fix_context mcp__proofline__request_reverification mcp__proofline__get_reverification mcp__proofline__find_reviews mcp__proofline__get_review_status mcp__proofline__list_findings mcp__proofline__get_finding mcp__plugin_proofline_proofline__list_open_findings mcp__plugin_proofline_proofline__get_fix_context mcp__plugin_proofline_proofline__request_reverification mcp__plugin_proofline_proofline__get_reverification mcp__plugin_proofline_proofline__find_reviews mcp__plugin_proofline_proofline__get_review_status mcp__plugin_proofline_proofline__list_findings mcp__plugin_proofline_proofline__get_finding
 ---
 
 # Fix Proofline findings

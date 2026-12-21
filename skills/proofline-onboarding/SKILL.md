@@ -1,7 +1,7 @@
 ---
 name: proofline-onboarding
 description: Set up Proofline using the brief from the Proofline CLI. Use for sign-up, GitHub or GitLab connections, setup gaps, or optional cloud and Kian environment setup.
-allowed-tools: mcp__plugin_proofline_proofline__get_setup_status, mcp__plugin_proofline_proofline__list_setup_candidates, mcp__plugin_proofline_proofline__get_configuration, mcp__plugin_proofline_proofline__describe_operation, mcp__plugin_proofline_proofline__get_review
+allowed-tools: Bash(proofline:*) mcp__proofline__get_setup_status mcp__proofline__list_setup_candidates mcp__proofline__request_review mcp__proofline__get_review mcp__proofline__get_configuration mcp__proofline__list_operations mcp__proofline__describe_operation mcp__proofline__get_config mcp__proofline__get_config_schema mcp__proofline__list_config_overrides mcp__proofline__plan_config mcp__proofline__apply_config mcp__proofline__validate_repo_config mcp__proofline__propose_change mcp__proofline__apply_change mcp__proofline__list_environments mcp__proofline__get_environment_sync_status mcp__plugin_proofline_proofline__get_setup_status mcp__plugin_proofline_proofline__list_setup_candidates mcp__plugin_proofline_proofline__request_review mcp__plugin_proofline_proofline__get_review mcp__plugin_proofline_proofline__get_configuration mcp__plugin_proofline_proofline__list_operations mcp__plugin_proofline_proofline__describe_operation mcp__plugin_proofline_proofline__get_config mcp__plugin_proofline_proofline__get_config_schema mcp__plugin_proofline_proofline__list_config_overrides mcp__plugin_proofline_proofline__plan_config mcp__plugin_proofline_proofline__apply_config mcp__plugin_proofline_proofline__validate_repo_config mcp__plugin_proofline_proofline__propose_change mcp__plugin_proofline_proofline__apply_change mcp__plugin_proofline_proofline__list_environments mcp__plugin_proofline_proofline__get_environment_sync_status
 ---
 
 # Set up Proofline
@@ -16,6 +16,11 @@ Run every later command exactly as the ladder prints it: it carries the binary,
 service and organization this session must keep. The pointer printed after the
 ladder maps each step to its Proofline tool or command.
 
+Ask the person before requesting a review. For settings and connections,
+follow `proofline-configure` to preview changes, confirm the target and
+get the person's agreement before applying anything. Tool permissions
+do not replace those confirmations or browser approval.
+
 If `init` prints a `doctor --env` command on standard error, either before
 sign-in or on a `hint:` line after the network or a proxy stopped sign-in, run
 that command exactly as printed, in the same shell and directory. It already
@@ -23,16 +28,19 @@ names the executable, service and CA bundle to use. Add no options it leaves
 out: a command with `--offline` omits a service address that `init` rejected,
 so keep it offline.
 
-Apply the fixes `doctor` reports, then retry the original `init` command once.
+Apply the fixes `doctor` reports for this agent, then retry the original `init` command once.
 Keep its organization options and sign-in mode, such as `--no-browser`, and
 change only what the fixes name: correct `--base-url`, or pass
 `--ca-cert <FILE>` when `doctor` names a CA bundle to use. If `init` exits 0
-after printing a fix, apply that fix without rerunning `init` or signing in
-again.
+after printing a fix for this agent, apply that fix without rerunning `init`
+or signing in again.
 
-If doctor reports a stale user MCP entry, follow its repair for the `proofline`
-entry under `mcpServers` in `.claude.json` inside `CLAUDE_CONFIG_DIR` when set,
-or in `~/.claude.json` otherwise.
+If `doctor` reports a stale Claude Code MCP entry, follow its repair only
+when setting up Claude Code. For another agent, leave Claude Code's
+configuration alone. If that agent's Proofline connection needs repair,
+run `proofline agent install --help` to find its target. Show the person
+the preview from `proofline agent install TARGET --print` and ask before
+running `proofline agent install TARGET`.
 
 For other nonzero exits, or if the retry still fails, relay the last message to
 the person and rerun the same command once they complete any requested step.

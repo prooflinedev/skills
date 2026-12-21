@@ -1,7 +1,7 @@
 ---
 name: proofline-guidance
 description: Read what Proofline reviews of this repository weigh before making a large edit there. Use before a change that spans several files or touches deployment, infrastructure or data handling.
-allowed-tools: Bash(git remote get-url:*), mcp__plugin_proofline_proofline__get_review_guidance
+allowed-tools: Bash(git remote get-url:*) mcp__proofline__get_review_guidance mcp__plugin_proofline_proofline__get_review_guidance
 ---
 
 # Proofline review guidance

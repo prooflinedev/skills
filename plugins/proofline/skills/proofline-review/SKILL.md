@@ -1,7 +1,7 @@
 ---
 name: proofline-review
 description: Review code changes, GitHub pull requests and GitLab merge requests with Proofline for bugs and incorrect assumptions, with findings linked to reviewed code. Use for code review, PR or MR feedback, or a review before pushing. The Free tier costs $0 with your own model provider API key, billed by the provider; new organizations also get a hosted trial of about 10 PR reviews.
-allowed-tools: Bash(proofline review:*), Bash(git rev-parse:*), mcp__plugin_proofline_proofline__find_reviews, mcp__plugin_proofline_proofline__get_review_status, mcp__plugin_proofline_proofline__list_findings, mcp__plugin_proofline_proofline__get_finding
+allowed-tools: Bash(proofline review:*) Bash(git rev-parse:*) mcp__proofline__find_reviews mcp__proofline__get_review_status mcp__proofline__list_findings mcp__proofline__get_finding mcp__plugin_proofline_proofline__find_reviews mcp__plugin_proofline_proofline__get_review_status mcp__plugin_proofline_proofline__list_findings mcp__plugin_proofline_proofline__get_finding
 ---
 
 # Proofline review

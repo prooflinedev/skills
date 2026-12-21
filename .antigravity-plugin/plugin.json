@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "proofline",
   "displayName": "Proofline",
-  "version": "0.2.2",
+  "version": "1.0.0",
   "description": "Read Proofline reviews and findings, read the enterprise and organization review rules Proofline applies and follow the repository's own rule files, and continue organization setup.",
   "logo": "assets/proofline.svg",
   "suggestedPrompts": [

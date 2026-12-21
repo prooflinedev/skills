@@ -106,7 +106,9 @@ Add this repository as a plugin marketplace and install the plugin:
 /plugin install proofline@proofline
 ```
 
-Restart Claude Code or reload its plugins. The plugin connects to the hosted MCP server at `https://proofline.sh/mcp`, or at `PROOFLINE_BASE_URL` followed by `/mcp` when that variable is set, and stores no token. Run `/mcp` in Claude Code and choose `proofline` to sign in through your browser. Claude Code asks before each tool call that writes, such as proposing a setup change.
+Restart Claude Code or reload its plugins. The plugin connects to the hosted MCP server at `https://proofline.sh/mcp`, or at `PROOFLINE_BASE_URL` followed by `/mcp` when that variable is set, and stores no token. Run `/mcp` in Claude Code and choose `proofline` to sign in through your browser.
+
+While a skill is active, Claude Code can run its `allowed-tools` without a separate prompt for each call. This includes `proofline` commands during onboarding and configuration, settings changes and requests to verify fixes. The agent still needs your agreement before applying settings. Sensitive changes require administrator approval in the browser.
 
 ### Codex and other agents
 
@@ -126,7 +128,7 @@ cp -R skills/plugins/proofline/skills/* "${CODEX_HOME:-$HOME/.codex}/skills/"
 
 Codex reads its configuration from `CODEX_HOME` when that variable is set, and from `~/.codex` otherwise. `proofline agent install codex` writes its MCP entry to `config.toml` in the same directory, so the skills and the connection stay together.
 
-The `allowed-tools` lines in the skills apply to Claude Code only. Other agents ask for tool approval in their own way.
+Each skill lists the same MCP tools under both server names. The CLI registers `proofline` (`mcp__proofline__…`). Claude Code prefixes the plugin's tools with `mcp__plugin_proofline_proofline__`. You only need one connection. Other agents may use their own tool names and approval prompts.
 
 ## Install with the hosted MCP server
 
