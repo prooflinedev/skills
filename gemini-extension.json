@@ -1,6 +1,6 @@
 {
   "name": "proofline",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Read Proofline reviews and findings, read the enterprise and organization review rules Proofline applies and follow the repository's own rule files, and continue organization setup.",
   "mcpServers": {
     "proofline": {

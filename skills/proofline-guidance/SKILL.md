@@ -16,7 +16,11 @@ allowed-tools: Bash(git remote get-url:*) mcp__proofline__get_review_guidance mc
    Proofline server, `codex mcp login proofline` in Codex, or
    `/mcp auth proofline` in Gemini CLI. Cursor and Kiro open a browser prompt
    when they next use Proofline. Each agent keeps its own MCP sign-in, so a CLI
-   sign-in such as `proofline login` does not repair it.
+   sign-in such as `proofline login` does not repair it. When the MCP tools are
+   not connected or stay refused, run `proofline guidance --json` in the
+   checkout instead. It uses the CLI sign-in and returns the same review
+   instructions and `rules`; add `--repo` with the full path for another
+   repository.
 3. Keep the returned review instructions and each linked environment's review
    focus in mind while you plan and write the change. Approved preferences are a
    legacy part: use them only when the response returns them.
