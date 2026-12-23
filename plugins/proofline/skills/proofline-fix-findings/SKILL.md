@@ -6,8 +6,8 @@ allowed-tools: Bash(proofline review:*) Bash(git rev-parse:*) mcp__proofline__li
 
 # Fix Proofline findings
 
-Fixes (`get_fix_context`, `request_reverification` and `get_reverification`) are
-in private beta (`beta-fixes`). To request access, an administrator of the
+**Fixes** (`get_fix_context`, `request_reverification` and `get_reverification`) are
+in private beta. To request access, an administrator of the
 organization opens **Settings → Workspace → General & Notifications → Private
 beta** in the Proofline console, selects **Show features in private beta** and
 chooses **Request access** for Fixes. Reading
@@ -121,7 +121,7 @@ re-verification of a commit you did not push.
 
 If `get_fix_context`, `request_reverification` or `get_reverification` is missing
 from the Proofline MCP tools, report that the Fixes tools are not available in this
-session, tell the person that Fixes are in private beta (`beta-fixes`), and stop.
+session, tell the person that **Fixes** are in private beta, and stop.
 Do not say whether any organization is admitted: one MCP connection can serve
 several organizations, so a missing tool proves nothing about the pull request's
 organization.
