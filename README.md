@@ -44,7 +44,7 @@ With Git on your `PATH`, run this command to install the CLI, register the hoste
 curl -fsSL https://proofline.sh/cli | sh -s -- --setup
 ```
 
-The installer checks for Claude Code, Cursor, Codex, Gemini CLI and Kiro. With `--setup`, you allow it to register Proofline without a separate prompt for each agent. It skips agents with no existing profile. If it can't write an entry, it prints the reason and a command to preview the entry, then continues. If the Claude Code plugin already provides the server, the installer skips the extra entry.
+The installer checks for Claude Code, Cursor, Codex, Gemini CLI and Kiro. With `--setup`, you allow it to register Proofline without a separate prompt for each agent. It skips agents that aren't on the machine. If it can't write an entry, it prints the reason and a command to preview the entry, then continues. If the Claude Code plugin already provides the server, the installer skips the extra entry.
 
 Restart your agent or reload MCP. Each agent asks you to sign in through your browser separately from the CLI.
 
