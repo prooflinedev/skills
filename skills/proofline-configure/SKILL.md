@@ -217,8 +217,11 @@ fails, stop and report the refusal. After saving, call `get_config` with
 1. Call `get_configuration` for the organization, an `environment_id` or a
    `repository`. For a repository, read its host and path from
    `git remote get-url origin`.
-2. Explain each entry in `problems` from its own fields. Its `cleared_by` says
-   who acts:
+2. Explain each entry in `problems` from its own fields. Read `repair` and
+   any alternatives in `repairs`. Explain each distinct option once. If a
+   seat refusal lists both options, explain how a seat manager assigns a
+   seat and when a model manager can connect the organization's provider
+   key for Free tier reviews. Use `cleared_by` to identify who acts.
    - `OPERATION`: offer the `repair` operation.
    - `CONFIG`: preview the `repair` keys with `plan_config` at its scope, then
      save the reviewed plan with `apply_config`.
