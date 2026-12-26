@@ -294,3 +294,18 @@ only when `sync_status.status` is `COMPLETE` and `qualified_for_authority`
 is true. For `NOT_STARTED`, `RUNNING`, `FAILED` or an unqualified `COMPLETE`,
 report the state and any error detail. Inventory readiness does not show
 that an environment review ran.
+
+## Correct one delivery target
+
+Use this when an existing GitHub Actions target observes the wrong GitHub
+Environment, or is workflow-only although its repository deploys to one.
+Run `proofline env delivery ENVIRONMENT_ID` or call
+`get_delivery_configuration` with `environment_id`. Then run
+`proofline env map-target ENVIRONMENT_ID --target TARGET_ID` with
+`--github-environment NAME --release-label LABEL` or `--workflow-only`.
+Without `--expected-revision` it only previews and exits 2. Show the person
+the target, its current mapping and the new one, and wait for their agreement.
+Then repeat the command with `--expected-revision` and the revision shown, or
+call `update_delivery_target_mapping` with that `expected_revision`. On a 409,
+read again and show the new preview; never retry with a revision the person
+has not seen.
