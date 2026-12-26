@@ -72,8 +72,9 @@ before any cloud change.
   or create one with the role. Only AWS takes `--connection ID[:REGION]`.
 - **Google Cloud and Azure.** Run `proofline env list --json` first. Choose the
   intended environment or propose
-  `proofline env create --name NAME --repo OWNER/REPO`. After approval, list
-  again and take the saved `environment_id`. Pass it to
+  `proofline env create --name NAME --repo REPOSITORY_PATH`. Use the full
+  path, including any GitLab subgroups (for example, `group/subgroup/project`).
+  After approval, list again and take the saved `environment_id`. Pass it to
   `proofline connect gcp --environment-id ENVIRONMENT_ID` or
   `proofline connect azure --environment-id ENVIRONMENT_ID` with
   the remaining provider inputs and `--wait` from
@@ -84,8 +85,9 @@ before any cloud change.
 Before `proofline env bind`, read the current configuration. Each supplied
 set replaces its members. Include every repository or AWS connection to keep
 and omit unchanged sets. A repository listed again keeps its participation,
-environment names and `workflow_only` value. A new one joins as `DELIVERY`
-with `workflow_only: true`. Each retained AWS connection keeps its ECS, ECR
+environment names and `workflow_only` value. New GitHub repositories join as
+`DELIVERY` with `workflow_only: true`. New GitLab projects join as `CODE_ONLY`
+with `workflow_only: false`. Each retained AWS connection keeps its ECS, ECR
 and RDS scopes. Restate each region to keep with `--connection ID:REGION`.
 
 Run `proofline env status ENVIRONMENT_ID --wait` for that environment. Report
