@@ -1,12 +1,20 @@
 # Proofline agent skills
 
-Review GitHub pull requests with Proofline on the Free tier at $0: bring your own
-model provider API key, and the provider bills its usage to you directly. A newly
-installed organization also gets a hosted trial of about 10 pull-request reviews
-on Proofline's model keys. Larger hosted evaluation credits are reserved for
-strategic design partners through [sales](https://proofline.sh/contact/). A cloud
+On Proofline's $0 Free tier, you can review GitHub pull requests with your own
+model provider API key. Your provider bills you directly for model use. A cloud
 connection is not required for code review. Proofline also reviews GitLab merge
 requests once you [connect a GitLab group](https://proofline.sh/help/connect-a-gitlab-group/).
+
+If you use your own key, Proofline records verification VM time without
+charging you when the author has no paid plan and the workspace has no
+included allowance.
+With either form of coverage, verification VM time can use Proofline credits.
+
+Newly installed organizations get a trial of about 10 hosted pull request
+reviews on Proofline's model keys. The trial ends when the allowance runs out
+or you reach the deadline shown in Billing, whichever comes first. Local
+pre-push reviews are outside the trial. Larger hosted evaluation credits are
+reserved for strategic design partners through [sales](https://proofline.sh/contact/).
 
 [Start reviewing for free](https://proofline.sh/free-code-review/?utm_source=skills_sh&utm_medium=referral&utm_campaign=free150&utm_content=skills_readme)
 with GitHub signup and installation in the repositories you choose. The page
@@ -20,8 +28,7 @@ npx skills add prooflinedev/skills --skill proofline-review
 
 This installs the agent's review instructions. Follow [CLI setup](#install-with-the-proofline-cli)
 below to connect it to your Proofline account. Installing a skill does not create
-an account, install the GitHub App, or connect a GitLab group. The hosted trial covers pull-request code
-review, not local pre-push reviews.
+an account, install the GitHub App, or connect a GitLab group.
 
 This repository is the published distribution of Proofline's coding agent skills, Claude Code plugin, Gemini CLI extension, and Antigravity plugin. These integrations let a coding agent review changes with Proofline, read the enterprise and organization review rules Proofline applies and follow the repository's own rule files, and run Proofline setup.
 
