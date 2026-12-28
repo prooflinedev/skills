@@ -117,9 +117,15 @@ current head, even if the reader opened an older review.
 The same access requirements apply in the console. Tell the reader to open
 `walkthrough_url` or, if it is null, open the review in Proofline. On the
 latest review's **Walkthrough** tab, they can select **Write a walkthrough**
-when available. If the organization needs beta access, an organization
-administrator can select **Request access** for the matching feature under
-**Settings → Workspace → General & Notifications → Private beta**.
+when available.
+
+If the organization needs beta access, explain how an organization
+administrator can request it.
+
+1. Open **Settings → Workspace → General & Notifications → Private beta**.
+2. If the list is collapsed, select **Show features in private beta**.
+3. Choose **Request access** for **PR automation** on GitHub.com and
+   GitHub Enterprise Server or **Merge request automation** on GitLab.
 
 Reading starts no work. Never post the comment or note, or request a
 walkthrough yourself.
