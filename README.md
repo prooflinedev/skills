@@ -170,6 +170,13 @@ Antigravity asks before MCP calls. An authenticated server does not by itself ap
 
 ## Skills
 
+The Claude Code plugin includes `proofline-fix-findings`. The public OpenAI
+plugin can declare only tools in Proofline's public directory catalog. That
+catalog excludes the Fixes private beta tools (`get_fix_context`,
+`request_reverification` and `get_reverification`), so the OpenAI plugin omits
+this skill. If your organization has Fixes access, you can
+[connect Codex with the CLI and copy the skills](#codex-and-other-agents).
+
 - `proofline-review`: reviews the checkout's local changes before a push, or a GitHub pull request or GitLab merge request you name by number, and presents findings by severity. When local review is unavailable, it reads the findings of the newest review of `HEAD`. In Claude Code, it also runs as `/proofline:review`.
 - `proofline-guidance`: reads the repository's review guidance before a large edit.
 - `proofline-fix-findings`: guides fixes for a GitHub pull request's or GitLab merge request's open environment findings, migration compatibility findings, and code findings with a kept check. Re-verification needs GitHub write access to the repository, or the Developer role or higher on the GitLab project. The **Fixes** private beta includes `get_fix_context`, `request_reverification` and `get_reverification`. An organization administrator can open **Settings → Workspace → General & Notifications → Private beta** in Proofline, select **Show features in private beta** if the list is collapsed and choose **Request access** for **Fixes**. Before the push it shows the recorded test command from the fix context when one is available. After the push it asks Proofline to re-verify the findings against that commit; migration compatibility and kept checks run on the pushed head. The skill reports a finding fixed only when the result says `RESOLVED_VERIFIED`, and stops at its cap. It also stops when the Fixes tools are missing from the MCP tool list, without naming an organization's admission because one connection can serve several organizations, and when a call refuses with the MCP error code `PRIVATE_BETA_REQUIRED`, which applies to the organization selected for that call.
