@@ -1,6 +1,6 @@
 ---
 name: proofline-onboarding
-description: Set up Proofline through MCP or the CLI. Use for sign-up, sign-in, GitHub or GitLab connections, a first review, setup gaps, or optional cloud and Kian environment setup.
+description: Set up Proofline through MCP or the CLI. Use for sign-up, sign-in, GitHub or GitLab connections, a first review, setup gaps, or optional repository YAML (.proofline.yaml), Slack, cloud and Kian environment setup.
 allowed-tools: Bash(proofline:*) mcp__proofline__get_setup_status mcp__proofline__list_setup_candidates mcp__proofline__request_review mcp__proofline__get_review mcp__proofline__get_configuration mcp__proofline__list_operations mcp__proofline__describe_operation mcp__proofline__get_config mcp__proofline__get_config_schema mcp__proofline__list_config_overrides mcp__proofline__plan_config mcp__proofline__apply_config mcp__proofline__validate_repo_config mcp__proofline__propose_change mcp__proofline__apply_change mcp__proofline__list_environments mcp__proofline__get_environment_sync_status mcp__proofline__list_organizations mcp__plugin_proofline_proofline__get_setup_status mcp__plugin_proofline_proofline__list_setup_candidates mcp__plugin_proofline_proofline__request_review mcp__plugin_proofline_proofline__get_review mcp__plugin_proofline_proofline__get_configuration mcp__plugin_proofline_proofline__list_operations mcp__plugin_proofline_proofline__describe_operation mcp__plugin_proofline_proofline__get_config mcp__plugin_proofline_proofline__get_config_schema mcp__plugin_proofline_proofline__list_config_overrides mcp__plugin_proofline_proofline__plan_config mcp__plugin_proofline_proofline__apply_config mcp__plugin_proofline_proofline__validate_repo_config mcp__plugin_proofline_proofline__propose_change mcp__plugin_proofline_proofline__apply_change mcp__plugin_proofline_proofline__list_environments mcp__plugin_proofline_proofline__get_environment_sync_status mcp__plugin_proofline_proofline__list_organizations
 ---
 
@@ -61,6 +61,47 @@ the extracted `proofline.exe` by its full path.
 Report the GitHub App installed only when `init` prints
 `The GitHub App is installed.`
 
+## Optional Rungs 2 and 3
+
+Only when the person asks about repository YAML or Slack, call
+`get_setup_status` with the same authorized `organization_id`. Find the
+requested `step` in `rungs` and report its `state`. If the list is missing
+or empty, or the requested entry is absent, report that rung as unknown.
+
+### Rung 2, repository YAML (`settings_file`)
+
+`complete` means Proofline captured a valid `.proofline.yaml` on the current
+default branch of at least one linked repository and retained its settings
+at the pinned commit. The rung alone cannot tell you which settings apply
+to the checkout. `not_started` means there is no qualifying capture. The
+file may still exist.
+
+For `attention_required`, name `attention_repository.full_name` when present.
+The file may be invalid or Proofline may have been unable to verify the
+default branch. Give both possibilities unless the read identifies the cause.
+
+For example, if the read names `acme/api` while the person has `acme/web`
+checked out, report the issue for `acme/api`. Confirm the full repository
+path with the person before checking settings or a draft. Follow
+`proofline-configure` in the same organization to explain effective settings
+or validate a draft with `validate_repo_config`. Validation saves nothing
+and cannot show which settings took effect.
+
+### Rung 3, Slack (`slack`)
+
+Only `complete` confirms an enabled connection to a Slack workspace for
+this organization. For example, if the person installed the Slack app but
+the rung says `not_started`, report that Proofline has no record of an
+enabled connection. For `in_progress` or `attention_required`, explain
+what is underway or needs attention using any Slack-specific gap or
+`next_step.person_action`.
+
+If Slack needs a connection, guide an administrator to Proofline's console
+setup page. The administrator chooses the workspace and grants consent in
+Slack's browser flow. Share a link only if the read supplies one for that
+action. After consent, call `get_setup_status` again with the same
+`organization_id` and report the new `slack` state.
+
 ## Optional Rung 4: Cloud evidence and Kian environments
 
 Rung 1 is enough for a first review. Start Rung 4 only on request. Follow
@@ -71,35 +112,33 @@ Wait for approval and read back the change before continuing. Stop if the
 installer is unavailable. Review it unedited and get explicit confirmation
 before any cloud change.
 
-- **AWS.** Propose the connection with `proofline connect aws --wait`. After
-  approval, read the CloudFormation parameters, install the stack and wait
-  for it to finish. Propose recording the account and verifying the role.
-  Once `CONNECTED`, use `proofline env list` to choose an environment to bind
-  or create one with the role. Only AWS takes `--connection ID[:REGION]`.
-- **Google Cloud and Azure.** Run `proofline env list --json` first. Choose the
-  intended environment or propose
-  `proofline env create --name NAME --repo REPOSITORY_PATH`. Use the full
-  path, including any GitLab subgroups (for example, `group/subgroup/project`).
-  After approval, list again and take the saved `environment_id`. Pass it to
-  `proofline connect gcp --environment-id ENVIRONMENT_ID` or
-  `proofline connect azure --environment-id ENVIRONMENT_ID` with
-  the remaining provider inputs and `--wait` from
-  `proofline-configure`. After approval, read the connection's installer.
-  The person runs the Google Cloud script or applies the Azure Terraform
-  before you propose verification. Check any required evidence binding.
+- **AWS.** Find the AWS connection creation operation in `list_operations` or
+  `proofline config operations`, describe it and propose it with
+  `propose_change` or `proofline config propose change.json`. After approval,
+  read the CloudFormation parameters with `get_configuration` or
+  `proofline config get --json`, install the stack and wait for it to finish.
+  Propose recording the account and verifying the role. Once `CONNECTED`, call
+  `list_environments` to choose an environment to update or propose creating
+  one with the verified role through the catalog.
+- **Google Cloud and Azure.** Call `list_environments` first. Choose the
+  intended environment or propose creating one through the catalog, naming
+  repositories by UUID or full path including any GitLab subgroups (for
+  example, `group/subgroup/project`). After approval, list environments again
+  and take the saved `environment_id`. Pass it as `input.environment_id` when
+  proposing the provider connection in `proofline-configure`. After approval,
+  read the connection's installer. The person runs the Google Cloud script or
+  applies the Azure Terraform before you propose verification. Check any
+  required evidence binding.
 
-Before `proofline env bind`, read the current configuration. Each supplied
-set replaces its members. Include every repository or AWS connection to keep
-and omit unchanged sets. A repository listed again keeps its participation,
-environment names and `workflow_only` value. New GitHub repositories join as
-`DELIVERY` with `workflow_only: true`. New GitLab projects join as `CODE_ONLY`
-with `workflow_only: false`. Each retained AWS connection keeps its ECS, ECR
-and RDS scopes. Restate each region to keep with `--connection ID:REGION`.
+Before proposing an environment update through the catalog, describe the update
+operation and inspect its current `repositories` and `aws_connections` sets.
+Each supplied set replaces its members, so include every retained repository
+and AWS connection with its existing settings and omit unchanged sets.
 
-Run `proofline env status ENVIRONMENT_ID --wait` for that environment. Report
-inventory ready only on a qualified `COMPLETE` receipt
-(`qualified_for_authority: true`). Otherwise report the returned state.
-Inventory readiness does not establish that an environment review ran.
+Poll `get_environment_sync_status` with `environment_id` for that environment.
+Report the collection status and any resource types that hit limits.
+Report eligibility for change checks separately. Collection does not
+show that an environment review ran.
 
 ## Setup without a terminal
 
@@ -237,9 +276,12 @@ link the role to the environment only once `CONNECTED`. If a tool or installer
 is unavailable, stop and report what is missing. Never ask for credentials
 or sign-in output.
 
-Call `get_environment_sync_status` with `environment_id`. Only `COMPLETE`
-with `qualified_for_authority: true` means inventory is ready. This does
-not show that an environment review ran.
+Call `get_environment_sync_status` with `environment_id`. Report `COMPLETE` as
+collected. For outcome `COLLECTED_WITH_LIMITS`, name the resource types in
+`limited_types` that hit collection limits. Otherwise report the state and
+any error detail. Check `qualified_for_authority` separately to see whether
+change checks can use the inventory. If false, explain `authority_reason`.
+Collection does not show that an environment review ran.
 
 To report Rung 4, read `get_setup_status` with the same `organization_id`
 and find the `cloud_evidence` entry in `rungs`. Report Rung 4 complete only

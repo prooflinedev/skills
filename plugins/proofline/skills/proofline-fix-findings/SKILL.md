@@ -82,19 +82,30 @@ No other code finding can be re-verified through it.
    asks. Proofline re-verifies the findings at the pushed head.
 4. Ask the person to push, or push if they asked you to. Then read the pushed
    commit with `git rev-parse HEAD`.
-5. Group the findings you fixed by their item's `review_id` from step 1. For each
-   group, call `request_reverification` with that `review_id`, the group's finding
-   IDs and the full pushed SHA as `commit_sha`: Proofline accepts only findings of
-   the review you name. The pushed head's migration compatibility check
+5. Group the findings you fixed by their item's `review_id` from step 1. Count
+   each `finding_id` once per review. Split each group into batches of 1 to 20
+   distinct IDs. Never mix reviews in a batch.
+
+   Send one batch at a time. Wait for the person to confirm each call to
+   `request_reverification` in Claude Code. Pass the group's `review_id`, the batch's
+   `finding_ids` and the same full pushed SHA from step 4 as `commit_sha`.
+   Each call starts or joins the review of that commit. Save the returned
+   `request_id` with its batch. If Proofline refuses a call, stop before
+   sending any more batches, even for another review.
+
+   For example, 21 distinct findings from review A and 2 from review B take
+   three calls. Send A's first 20 IDs, then A's remaining ID alone, then
+   both of B's IDs together.
+
+   The pushed head's migration compatibility check
    re-verifies a migration compatibility finding, and the pushed head's run of the
-   kept check re-verifies a code finding with a kept check. Claude Code asks the person
-   before each call; every call starts or joins the review of that commit. Add a
-   `note` only to tell people something, such as why you think a finding does not
-   apply. A note is shown to people and changes nothing else; it never closes a
-   finding.
-6. Call `get_reverification` with each returned `request_id`. While a finding is
-   `PENDING`, wait about a minute between calls, and stop after 20 minutes with the
-   request ID so the person can check later. A migration compatibility finding
+   kept check re-verifies a code finding with a kept check. Add a `note` only
+   to tell people something, such as why you think a finding does not apply.
+   A note never closes a finding.
+6. Call `get_reverification` separately for each batch using its `request_id`.
+   While a finding is `PENDING`, wait about a minute between calls. After 20
+   minutes, stop and give the person the request ID so they can check later.
+   A migration compatibility finding
    or a code finding with a kept check stays `PENDING` until the pushed head's
    check finishes, after its review. A code finding with a kept check is
    `RESOLVED_VERIFIED` only when the new head's review rejects the defect and the
@@ -110,9 +121,15 @@ No other code finding can be re-verified through it.
 
 Stop when Proofline refuses a request. A finding allows 3 re-verification requests
 per head, and a pull request or merge request 10 in any hour, counted across
-local and pushed requests. The refusal names the cap and when it resets: report it
-and stop. Do not retry with another commit to get around it. If
-`request_reverification` refuses because the commit is not the head, the push has
+local and pushed requests. Each batch counts as a request. If you hit a cap,
+report which cap and when it resets. Never retry with another commit or
+regroup the findings to bypass a cap.
+
+For example, suppose review A's first batch is the tenth request in the past
+hour. If Proofline refuses A's second batch, give the person the first batch's
+`request_id` and the reset time. Do not retry A's last finding or send B's batch.
+
+If `request_reverification` refuses because the commit is not the head, the push has
 not reached the code host yet or another commit landed. On GitHub the refusal
 names the pull request's head. On GitLab the commit must also match the head
 GitLab last reported to Proofline, so a push GitLab has not reported yet is

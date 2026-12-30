@@ -183,18 +183,25 @@ list and its source before proposing a change.
   omit both `allowed_bot_app_ids` and `filter_bot_apps` so inheritance continues.
   If they choose to override the list, verify any inherited IDs they copy
   into the new override.
-- Save new exceptions separately from changes that require approval.
+- Save new exceptions separately from changes that require approval. Turning
+  on `exclude_bots` and removing an App from the list both wait for a person,
+  and Proofline refuses a call that adds an App beside either. Add the new App
+  first. To replace one App with another, remove the old one after that.
+- To have every bot's change reviewed, set `bot_sample_percent` to 100. That
+  saves without approval. A lower rate waits for a person, and so does
+  removing a rate above 0.
 
 For example, the person wants to exclude bots in `acme/api` except for the
-App with ID 17 and public slug `build`. The saved list is empty. On a
-single-organization connection, call `plan_config` with the same `repository`
-path you used for `get_config`.
+App with ID 17 and public slug `build`. The saved list is empty. This takes
+two saves: first the App, then the filter. On a single-organization
+connection, call `plan_config` with the same `repository` path you used for
+`get_config`.
 
 ```json
 {
   "repository": "acme/api",
   "method": "PATCH",
-  "input": {"set": {"exclude_bots": true, "allowed_bot_app_ids": [17]}},
+  "input": {"set": {"allowed_bot_app_ids": [17]}},
   "filter_bot_apps": [{"app_id": 17, "slug": "build"}]
 }
 ```
@@ -211,7 +218,7 @@ details only. Never put it in `set`.
   "base_revision": "PLAN_REVISION",
   "request_id": "NEW_UUID",
   "input": {
-    "set": {"exclude_bots": true, "allowed_bot_app_ids": [17]},
+    "set": {"allowed_bot_app_ids": [17]},
     "filter_bot_apps": [{"app_id": 17, "slug": "build"}]
   }
 }
@@ -220,6 +227,19 @@ details only. Never put it in `set`.
 Proofline checks the App and bot user with GitHub each time. If either check
 fails, stop and report the refusal. After saving, call `get_config` with
 `repository: "acme/api"` and `explain: true` to verify the list and its source.
+
+Then preview the filter alone and, once the person confirms it, apply the same
+input with that plan's revision and another new request UUID.
+
+```json
+{
+  "repository": "acme/api",
+  "method": "PATCH",
+  "input": {"set": {"exclude_bots": true}}
+}
+```
+
+This save waits for a person. Give them the `approval_url` from the response.
 
 ## Read and explain
 
@@ -286,18 +306,18 @@ Rung 4 is optional. Stop at the first review unless the person asks for
 cloud evidence. Check the local cloud CLI context first and confirm the
 target with the person. Never ask for, accept or store credentials.
 
-Use either the CLI or the catalog steps above for each change. Give every
+Use either the hosted catalog steps above or the CLI catalog commands
+(`proofline config operations`, `proofline config describe`,
+`proofline config propose change.json`) for each change. Give every
 `approval_url` to an administrator on its own line. Wait for browser approval
-and read back the change before continuing. A connection's `--wait` covers
-only that proposal. On exit 2, check for a pending approval. Stop on
-refusal, timeout or missing approval.
+and read back the change before continuing. Stop on refusal, timeout or missing
+approval.
 
-`--installer` describes the inputs. Read the organization with
-`proofline config get --json` or `get_configuration` for the actual installer
-after approval. If unavailable, report the reason and stop. Review the
-unedited installer and get explicit confirmation before any cloud change.
-Without a terminal, use the hosted tools and have the person check the
-target and run the installer in their own terminal. Wait for them to
+Read the organization with `proofline config get --json` or `get_configuration`
+for the actual installer after approval. If unavailable, report the reason and
+stop. Review the unedited installer and get explicit confirmation before any
+cloud change. Without a terminal, use the hosted tools and have the person
+check the target and run the installer in their own terminal. Wait for them to
 confirm it finished before proposing verification.
 
 The recipes are in `references/cloud-evidence.md` in this skill's directory. Read it before you choose a Kian environment, connect a cloud account or check the Kian inventory.

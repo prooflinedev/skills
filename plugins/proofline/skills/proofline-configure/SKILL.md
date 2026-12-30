@@ -183,18 +183,25 @@ list and its source before proposing a change.
   omit both `allowed_bot_app_ids` and `filter_bot_apps` so inheritance continues.
   If they choose to override the list, verify any inherited IDs they copy
   into the new override.
-- Save new exceptions separately from changes that require approval.
+- Save new exceptions separately from changes that require approval. Turning
+  on `exclude_bots` and removing an App from the list both wait for a person,
+  and Proofline refuses a call that adds an App beside either. Add the new App
+  first. To replace one App with another, remove the old one after that.
+- To have every bot's change reviewed, set `bot_sample_percent` to 100. That
+  saves without approval. A lower rate waits for a person, and so does
+  removing a rate above 0.
 
 For example, the person wants to exclude bots in `acme/api` except for the
-App with ID 17 and public slug `build`. The saved list is empty. On a
-single-organization connection, call `plan_config` with the same `repository`
-path you used for `get_config`.
+App with ID 17 and public slug `build`. The saved list is empty. This takes
+two saves: first the App, then the filter. On a single-organization
+connection, call `plan_config` with the same `repository` path you used for
+`get_config`.
 
 ```json
 {
   "repository": "acme/api",
   "method": "PATCH",
-  "input": {"set": {"exclude_bots": true, "allowed_bot_app_ids": [17]}},
+  "input": {"set": {"allowed_bot_app_ids": [17]}},
   "filter_bot_apps": [{"app_id": 17, "slug": "build"}]
 }
 ```
@@ -211,7 +218,7 @@ details only. Never put it in `set`.
   "base_revision": "PLAN_REVISION",
   "request_id": "NEW_UUID",
   "input": {
-    "set": {"exclude_bots": true, "allowed_bot_app_ids": [17]},
+    "set": {"allowed_bot_app_ids": [17]},
     "filter_bot_apps": [{"app_id": 17, "slug": "build"}]
   }
 }
@@ -220,6 +227,19 @@ details only. Never put it in `set`.
 Proofline checks the App and bot user with GitHub each time. If either check
 fails, stop and report the refusal. After saving, call `get_config` with
 `repository: "acme/api"` and `explain: true` to verify the list and its source.
+
+Then preview the filter alone and, once the person confirms it, apply the same
+input with that plan's revision and another new request UUID.
+
+```json
+{
+  "repository": "acme/api",
+  "method": "PATCH",
+  "input": {"set": {"exclude_bots": true}}
+}
+```
+
+This save waits for a person. Give them the `approval_url` from the response.
 
 ## Read and explain
 
@@ -286,18 +306,18 @@ Rung 4 is optional. Stop at the first review unless the person asks for
 cloud evidence. Check the local cloud CLI context first and confirm the
 target with the person. Never ask for, accept or store credentials.
 
-Use either the CLI or the catalog steps above for each change. Give every
+Use either the hosted catalog steps above or the CLI catalog commands
+(`proofline config operations`, `proofline config describe`,
+`proofline config propose change.json`) for each change. Give every
 `approval_url` to an administrator on its own line. Wait for browser approval
-and read back the change before continuing. A connection's `--wait` covers
-only that proposal. On exit 2, check for a pending approval. Stop on
-refusal, timeout or missing approval.
+and read back the change before continuing. Stop on refusal, timeout or missing
+approval.
 
-`--installer` describes the inputs. Read the organization with
-`proofline config get --json` or `get_configuration` for the actual installer
-after approval. If unavailable, report the reason and stop. Review the
-unedited installer and get explicit confirmation before any cloud change.
-Without a terminal, use the hosted tools and have the person check the
-target and run the installer in their own terminal. Wait for them to
+Read the organization with `proofline config get --json` or `get_configuration`
+for the actual installer after approval. If unavailable, report the reason and
+stop. Review the unedited installer and get explicit confirmation before any
+cloud change. Without a terminal, use the hosted tools and have the person
+check the target and run the installer in their own terminal. Wait for them to
 confirm it finished before proposing verification.
 
 ### Choose the Kian environment
@@ -305,36 +325,31 @@ confirm it finished before proposing verification.
 For Google Cloud and Azure, choose the environment before proposing the
 connection. For AWS, [verify the role](#connect-an-aws-account) first.
 
-1. Run `proofline env list --json` or call `list_environments`. Confirm the
-   environment and repositories with the person. Use repository UUIDs or
-   full paths on GitHub, GitHub Enterprise Server or GitLab, including
-   subgroups. If the environment exists, use its `environment_id`.
-2. If none fits, propose `proofline env create --name NAME --repo REPOSITORY_PATH`.
-   For AWS only, add `--connection ID:REGION` for the verified role.
-   With MCP, find the environment creation operation in `list_operations`.
-   Describe it and propose the change with `external_key`,
-   `display_name`, `repositories` and `aws_connections` in `input`. Use an empty
-   AWS list for Google Cloud or Azure. After approval, list again and read
-   the saved `environment_id`. Stop if you cannot identify the environment.
+1. Call `list_environments` or inspect the organization with
+   `proofline config get --json`. Confirm the environment and repositories with
+   the person. Use repository UUIDs or full paths on GitHub, GitHub Enterprise
+   Server or GitLab, including subgroups. If the environment exists, use its
+   `environment_id`.
+2. If none fits, find the environment creation operation in `list_operations`
+   or `proofline config operations`. Describe it and propose the change with
+   `external_key`, `display_name`, `repositories` and `aws_connections` in
+   `input` (using `propose_change` or `proofline config propose change.json`).
+   Use an empty AWS list for Google Cloud or Azure. After approval, list
+   environments again and read the saved `environment_id`. Stop if you cannot
+   identify the environment.
 3. For an existing environment, change only the sets that need updating.
    Find the environment update operation with `proofline config operations`
    or `list_operations`. Use the returned name in
    `proofline config describe OPERATION --param env_id=ENVIRONMENT_ID --json`
    or call `describe_operation` with `parameters.env_id`.
-   Each supplied set replaces the entire set.
-   - For repositories, use `proofline env bind ENVIRONMENT_ID --repo REPOSITORY_PATH`
-     and repeat `--repo` for every repository to keep, by full path or UUID.
-   - For AWS only, use `proofline env bind ENVIRONMENT_ID --connection ID:REGION`.
-     Repeat `--connection ID[:REGION]` for every retained connection, keeping
-     its region. Never put a Google Cloud or Azure ID in `aws_connections`.
-
-   Omit unchanged sets. `env bind` keeps the stored settings of each
-   retained repository and AWS connection and gives defaults only to new
-   entries. Without a terminal, propose the update through MCP with the full
-   revised `repositories` or `aws_connections` from `current`, including all
-   retained settings. Use `aws_connection_id` and `region` for a new AWS
-   scope. On that path, stop if you cannot preserve the existing
-   configuration. After approval, check the saved sets.
+   Each supplied set replaces the entire set, so build the full revised
+   `repositories` or `aws_connections` from `current`, including all retained
+   settings, and omit unchanged sets. Use `aws_connection_id` and `region` for
+   a new AWS scope, and never put a Google Cloud or Azure ID in
+   `aws_connections`. Stop if you cannot preserve the existing configuration.
+   Propose the update with `propose_change` or
+   `proofline config propose change.json`. After approval, check the saved
+   sets.
 
 ### Connect an AWS account
 
@@ -342,15 +357,15 @@ Proofline reads an AWS account through a read-only IAM role named
 `proofline-<connection ID>`. Use the person's signed-in AWS CLI for the stack.
 
 1. Settle the account ID, the region to install in, and any reads to leave out.
-   Check `aws sts get-caller-identity` and `proofline connect aws --installer`.
-   Use the organization's `aws_optional_reads` to explain which actions each
-   omission removes and what the person loses.
-   Alarm forwarding is not part of this role.
-2. Propose `proofline connect aws --wait`, adding `--omitted-read READ` for
-   each omission. With MCP, find the AWS connection creation operation in
-   `list_operations`. Describe it and propose `{"omitted_reads": [...]}` or
-   `{"omitted_reads": []}` to read everything. An omitted field keeps a
-   resumed pending connection's earlier choice.
+   Check `aws sts get-caller-identity` and read the organization with
+   `get_configuration` or `proofline config get --json`. Use the organization's
+   `aws_optional_reads` to explain which actions each omission removes and what
+   the person loses. Alarm forwarding is not part of this role.
+2. Find the AWS connection creation operation in `list_operations` or
+   `proofline config operations`. Describe it and propose
+   `{"omitted_reads": [...]}` or `{"omitted_reads": []}` to read everything,
+   using `propose_change` or `proofline config propose change.json`. An omitted
+   field keeps a resumed pending connection's earlier choice.
 3. When they say they approved it, read the organization again. Its
    `aws_connections` entry with `status` `PENDING` and no `aws_account_id` is the
    new connection. Its `cloudformation` holds `template_url`, `stack_name` and
@@ -414,15 +429,12 @@ verification; the installer runs with the person's own gcloud sign-in.
 
 1. Confirm the active project (`gcloud config get-value project`), its number
    and the exact cluster or evidence population. [Choose the environment](#choose-the-kian-environment)
-   and use its saved ID. Inspect `proofline connect gcp --installer`.
-   - For Cloud Run, propose
-     `proofline connect gcp --environment-id ENVIRONMENT_ID --project-id PROJECT_ID --project-number PROJECT_NUMBER --kind GCP_CLOUD_RUN --location REGION --service SERVICE --wait`.
-     Repeat `--service` for each agreed service. With MCP, describe and propose
-     `integration.gcp.evidence.create` with the agreed `population` (for Cloud
-     Run, `kind`, `location` and `services`).
-   - For GKE, replace the kind, location and service flags with
-     `--cluster-location LOCATION --cluster-name CLUSTER`. With MCP, use
-     `integration.gcp.create` with `cluster_location` and `cluster_name`.
+   and use its saved ID.
+   - For Cloud Run, describe and propose `integration.gcp.evidence.create`
+     with the agreed `population` (`kind`, `location` and `services`), using
+     MCP or `proofline config describe` and `proofline config propose change.json`.
+   - For GKE, describe and propose `integration.gcp.create` with
+     `cluster_location` and `cluster_name`.
 
    Both operations require `environment_id`, `project_id` and `project_number`
    in `input`. Use the saved environment ID as `input.environment_id`.
@@ -556,18 +568,16 @@ verification in the browser.
    az account show --query '{tenantId:tenantId,subscriptionId:id,name:name}' -o json
    ```
 
-   Inspect `proofline connect azure --installer`. Read the organization with
-   `proofline config get --json` or `get_configuration`. If
-   `azure_installer.federation_subject` is missing or null, report the reason
-   and stop. Confirm the managed identity's client and resource IDs and
-   [choose the environment](#choose-the-kian-environment).
-2. Propose the connection with
-   `proofline connect azure --environment-id ENVIRONMENT_ID --tenant-id TENANT_ID --subscription-id SUBSCRIPTION_ID --client-id CLIENT_ID --resource-id RESOURCE_ID --wait`.
-   With MCP, find the Azure connection creation operation in `list_operations`.
-   Describe it and propose the connection with the saved environment ID
-   as `input.environment_id`.
-   Include `entra_tenant_id`, `subscription_id`, `managed_identity_client_id`
-   and `managed_identity_resource_id` in the same `input`.
+   Read the organization with `proofline config get --json` or
+   `get_configuration`. If `azure_installer.federation_subject` is missing or
+   null, report the reason and stop. Confirm the managed identity's client and
+   resource IDs and [choose the environment](#choose-the-kian-environment).
+2. Find the Azure connection creation operation in `list_operations` or
+   `proofline config operations`. Describe it and propose the connection with
+   the saved environment ID as `input.environment_id`, using `propose_change`
+   or `proofline config propose change.json`. Include `entra_tenant_id`,
+   `subscription_id`, `managed_identity_client_id` and
+   `managed_identity_resource_id` in the same `input`.
 3. After approval, read the organization with `get_configuration` and find the
    new entry in `azure_connections`. If `installer.terraform` is null, report
    `installer.unavailable_reason` and stop. Review the unedited Terraform
@@ -587,25 +597,20 @@ verification in the browser.
 ### Check Kian inventory
 
 After verification and binding, confirm the intended connection and
-repositories on the selected environment. Run
-`proofline env status ENVIRONMENT_ID --wait` or poll
-`get_environment_sync_status` with `environment_id`. Report inventory ready
-only when `sync_status.status` is `COMPLETE` and `qualified_for_authority`
-is true. For `NOT_STARTED`, `RUNNING`, `FAILED` or an unqualified `COMPLETE`,
-report the state and any error detail. Inventory readiness does not show
-that an environment review ran.
+repositories on the selected environment. Poll
+`get_environment_sync_status` with `environment_id`. Report `COMPLETE` as
+collected. For outcome `COLLECTED_WITH_LIMITS`, name the resource types in
+`limited_types` that hit collection limits. Otherwise report the state and
+any error detail. Check `qualified_for_authority` separately to see whether
+change checks can use the inventory. If false, explain `authority_reason`.
+Collection does not show that an environment review ran.
 
 ### Correct one delivery target
 
 Use this when an existing GitHub Actions target observes the wrong GitHub
 Environment, or is workflow-only although its repository deploys to one.
-Run `proofline env delivery ENVIRONMENT_ID` or call
-`get_delivery_configuration` with `environment_id`. Then run
-`proofline env map-target ENVIRONMENT_ID --target TARGET_ID` with
-`--github-environment NAME --release-label LABEL` or `--workflow-only`.
-Without `--expected-revision` it only previews and exits 2. Show the person
-the target, its current mapping and the new one, and wait for their agreement.
-Then repeat the command with `--expected-revision` and the revision shown, or
+Call `get_delivery_configuration` with `environment_id`. Show the person the
+target, its current mapping and the new one, and wait for their agreement. Then
 call `update_delivery_target_mapping` with that `expected_revision`. On a 409,
-read again and show the new preview; never retry with a revision the person
-has not seen.
+read again and show the new preview; never retry with a revision the person has
+not seen.

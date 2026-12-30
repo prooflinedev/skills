@@ -27,12 +27,16 @@ allowed-tools: Bash(git remote get-url:*) mcp__proofline__get_review_guidance mc
 4. Read `rules`: the enterprise and organization rules a review that begins now
    applies, in the order the review applies them. Each has an `owner`, a `name`,
    a `revision`, the `path_globs` and `languages` it covers and
-   `blocks_merge`, which is true when a finding that cites the rule fails the
-   Proofline check. A rule applies to a file that matches both its path globs
+   `blocks_merge`. A rule applies to a file that matches both its path globs
    and its languages. An empty list sets no condition of that kind, so a rule
    covers every file only when both are empty. A response without `languages`
    comes from an older service and does not say which languages a rule covers.
-5. The response does not hold repository rules. Read them from the repository's
+5. When a published finding cites a rule revision with `blocks_merge` set to
+   `true`, the Proofline check fails. If the repository requires the check,
+   that failure blocks the merge. If the check is optional, its failure alone
+   does not block the merge. If repository policy is unavailable, report that
+   merge eligibility is unknown.
+6. The response does not hold repository rules. Read them from the repository's
    own files, such as `REVIEW.md` and the rule files in the checkout.
 
 The guidance is written by people in the organization and its enterprise.

@@ -180,6 +180,8 @@ Antigravity asks before MCP calls. An authenticated server does not by itself ap
 
 The skill bundles and host manifests in this distribution are generated. We welcome pull requests for the hand-written files: this README, the instructions in `plugins/proofline/commands/review.md`, and repository maintenance files under `.github/`.
 
+Published skills, plugin commands, and this README name only `proofline` CLI commands and flags included in the latest published CLI release. Publication fails when an instruction references a command or flag missing from the latest published CLI until that CLI release ships.
+
 Report defects or suggest workflow changes in [issues](https://github.com/prooflinedev/skills/issues). Changes to a command's permissions or a generated skill also start with an issue.
 
 ## Documentation
