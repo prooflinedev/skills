@@ -25,7 +25,9 @@ Stop when it says
 `Rung 1  First review: done.` unless the person asks for an optional rung.
 Run every later command exactly as the ladder prints it: it carries the binary,
 service and organization this session must keep. The pointer printed after the
-ladder maps each step to its Proofline tool or command.
+ladder maps each step to its Proofline tool or command. Claude Code runs
+the read commands in this skill's `allowed-tools` without asking, and asks the
+person before any other `proofline` command, including `proofline init`.
 
 If `init` prints a `doctor --env` command on standard error, either before
 sign-in or on a `hint:` line after the network or a proxy stopped sign-in, run

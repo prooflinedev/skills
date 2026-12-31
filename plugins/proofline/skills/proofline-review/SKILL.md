@@ -1,16 +1,19 @@
 ---
 name: proofline-review
 description: Review code changes, GitHub pull requests and GitLab merge requests with Proofline for bugs and incorrect assumptions, with findings linked to reviewed code. Use for code review, PR or MR feedback, a review before pushing, or to explain how a PR or MR works through its walkthrough.
-allowed-tools: Bash(proofline review:*) Bash(git rev-parse:*) mcp__proofline__find_reviews mcp__proofline__get_review_status mcp__proofline__list_findings mcp__proofline__get_finding mcp__proofline__get_walkthrough mcp__plugin_proofline_proofline__find_reviews mcp__plugin_proofline_proofline__get_review_status mcp__plugin_proofline_proofline__list_findings mcp__plugin_proofline_proofline__get_finding mcp__plugin_proofline_proofline__get_walkthrough
+allowed-tools: Bash(proofline review --json) Bash(proofline review --staged --json) Bash(git rev-parse:*) mcp__proofline__find_reviews mcp__proofline__get_review_status mcp__proofline__list_findings mcp__proofline__get_finding mcp__proofline__get_walkthrough mcp__plugin_proofline_proofline__find_reviews mcp__plugin_proofline_proofline__get_review_status mcp__plugin_proofline_proofline__list_findings mcp__plugin_proofline_proofline__get_finding mcp__plugin_proofline_proofline__get_walkthrough
 ---
 
 # Proofline review
 
 1. Run `proofline review --json` in the repository. It uploads the tracked local
-   changes against the commit they build on and waits for the result. Add
-   `--staged` to review only the index, or `--include-untracked` to add untracked
-   files. To review a requested range of pushed commits, run
-   `proofline review --range BASE..HEAD --json` with the two requested revisions.
+   changes against the commit they build on and waits for the result. To review
+   only the index, run `proofline review --staged --json`. Claude Code runs
+   these two commands as written without asking; it asks the person before any
+   other `proofline` command here. When the person wants untracked files
+   reviewed too, add `--include-untracked`. To review a requested range of
+   pushed commits, run `proofline review --range BASE..HEAD --json` with the two
+   requested revisions.
    This also works for a connected repository without a pull request or merge
    request. When the person names a GitHub pull request number or a GitLab
    merge request IID, run `proofline review --pr NUMBER --json` instead, and

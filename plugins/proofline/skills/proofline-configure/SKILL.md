@@ -21,7 +21,9 @@ a key or an operation from memory or an earlier session.
 
 When the tools are not in this session, run `proofline setup guide`. It maps
 each tool named here to the CLI command that calls it. If `proofline` is
-missing, follow the `proofline-onboarding` skill to install it.
+missing, follow the `proofline-onboarding` skill to install it. Claude Code runs
+the read commands in this skill's `allowed-tools` without asking, and asks the
+person before any other `proofline` command.
 
 ## Sign-in
 
