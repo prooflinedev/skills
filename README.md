@@ -115,7 +115,7 @@ Add this repository as a plugin marketplace and install the plugin:
 
 Restart Claude Code or reload its plugins. The plugin connects to the hosted MCP server at `https://proofline.sh/mcp`, or at `PROOFLINE_BASE_URL` followed by `/mcp` when that variable is set, and stores no token. Run `/mcp` in Claude Code and choose `proofline` to sign in through your browser.
 
-While a skill is active, Claude Code can run its `allowed-tools` without a separate prompt for each call. This includes `proofline` commands during onboarding and configuration, settings changes and requests to verify fixes. The agent still needs your agreement before applying settings. Sensitive changes require administrator approval in the browser.
+While a skill is active, Claude Code can run its `allowed-tools` without a separate prompt for each call. The onboarding and configuration skills list only reads, such as `proofline setup status` and `proofline config get`. Claude Code's own permission settings decide whether it asks before sign-in, a settings change or a review request during setup. The review and fix-findings skills also allow `proofline review`, and fix-findings allows requests to verify fixes. The agent still needs your agreement before applying settings. Sensitive changes require administrator approval in the browser.
 
 ### Codex and other agents
 
