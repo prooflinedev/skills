@@ -21,6 +21,10 @@ Run `proofline init` with any organization options the person gave, and follow
 the setup ladder it prints. It signs in (Rung 0) and reports the first review
 (Rung 1). For GitHub it waits for the GitHub App. For GitLab it reports the
 group connection and project selection. Follow its merge request instructions.
+If it prints `Background Read is missing`, the group is already connected.
+Follow the background Read steps in
+[Connect a repository or project](#connect-a-repository-or-project), and
+reread with the ladder's status command if no Proofline MCP connection exists.
 Stop when it says
 `Rung 1  First review: done.` unless the person asks for an optional rung.
 Run every later command exactly as the ladder prints it: it carries the binary,
@@ -201,14 +205,25 @@ For `GITHUB_IMPORT_RUNNING`, report the wait. No action is needed. For
 event. If the blocker supplies `blockers[].action.external_url`, share it
 with the GitHub account owner to reinstall and restart the import.
 
-When `gitlab_connection` is present, skip the GitHub App. For
-`DISCONNECTED`, direct a root group Owner to connect the group. For
-`NO_PROJECTS`, ask them to select projects. `CONNECTED` confirms selection.
-For `NO_REPOSITORY_ACCESS`, ask the Owner to choose **Authorize background
-reads** for a selected project on the group's GitLab connection page.
-Clone and Publish permissions do not grant Read. Wait for `CONNECTED` and
-check access to the chosen project because another project's Read can
-clear the gap.
+When `gitlab_connection` is present, skip the GitHub App. Check for missing
+background Read first. `DISCONNECTED` with `NO_REPOSITORY_ACCESS` in `gaps`
+means the group is still connected, but no selected project with reviews
+enabled has current background Read.
+
+1. Ask the person which selected project with reviews enabled they want
+   reviewed. Ask an Owner of the root group to choose **Authorize background
+   reads** for that project on the group's GitLab connection page.
+2. Do not ask anyone to reconnect the group, authorize Clone or Publish, or
+   request a review. Clone and Publish do not grant Read.
+3. After the Owner acts, reread `get_setup_status` with the same
+   `organization_id`. Another project's Read can clear the gap, so also ask
+   the person to confirm that **Background reads authorized** appears beside
+   the chosen project. If it does not, repeat the request to the Owner for
+   that project and stop.
+
+Without that gap, direct a root group Owner to connect the group for
+`DISCONNECTED`, or to select projects for `NO_PROJECTS`. `CONNECTED`
+confirms selection.
 
 For other gaps in this step, explain the `sentence`, name the `scope` and
 share the action link if supplied. Explain any suggested command without

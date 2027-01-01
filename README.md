@@ -80,7 +80,7 @@ On Windows, `init` does not register an MCP server. Connect your agent separatel
 Exit code 0 means `proofline init` printed the setup ladder. Rung 0 confirms CLI sign-in. Check Rung 1 for the first review.
 
 - **GitHub.** Choose an eligible pull request in a repository the App can read. Follow the Rung 1 instructions to request a review using the repository name and pull request number.
-- **GitLab.** Check the group connection and project selection with `proofline setup status`. Once Proofline can read the selected project, follow Rung 1 to choose a merge request. To request its review, you need at least the Developer role on the project. Pass the full project path to `--repo` and the merge request IID (the number after `!`) to `--pr`.
+- **GitLab.** Check the group connection and project selection with `proofline setup status`. If it says background Read is missing, the group is already connected. Ask a root group Owner to choose **Authorize background reads** for the project you want reviewed on the group's GitLab connection page. Once Proofline can read the selected project, follow Rung 1 to choose a merge request. To request its review, you need at least the Developer role on the project. Pass the full project path to `--repo` and the merge request IID (the number after `!`) to `--pr`.
 
 Run `proofline setup status` to check progress. You can stop when Rung 1 shows a completed review. Rungs 2 to 4 are optional and cover `.proofline.yaml`, Slack and cloud evidence. They require `org:read`.
 
@@ -118,6 +118,8 @@ Restart Claude Code or reload its plugins. The plugin connects to the hosted MCP
 The address follows `PROOFLINE_BASE_URL` so that the plugin works with a console other than proofline.sh. Once you trust a repository's folder, its checked-in Claude Code settings can set that variable too, and so choose the host that the plugin and the `proofline` commands Claude Code runs connect to. Trust only repositories whose settings you accept. `proofline doctor --env` prints the plugin's server URL and names the settings file that set it.
 
 While a skill is active, Claude Code can run its `allowed-tools` without a separate prompt for each call. The onboarding and configuration skills list only reads, such as `proofline setup status` and `proofline config get`. Claude Code's own permission settings decide whether it asks before sign-in, a settings change or a review request during setup. The review and fix-findings skills also allow the exact `proofline` commands they list, such as `proofline review --json`, and fix-findings allows requests to verify fixes. Claude Code asks you before any other `proofline` command, and before one of these exact commands with other options. The agent still needs your agreement before applying settings. Sensitive changes require administrator approval in the browser.
+
+With `org:read` alone, Claude can explain a setting's default and read its current organization value if the grant covers every repository. Reading a GitLab project also requires live access through the approving browser session. Claude stops if the project is unavailable. Previewing a change requires `org:configure` and your agreement. Claude asks again before saving the previewed change.
 
 ### Codex and other agents
 

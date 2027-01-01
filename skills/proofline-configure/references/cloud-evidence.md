@@ -289,6 +289,8 @@ Collection does not show that an environment review ran.
 
 Use this when an existing GitHub Actions target observes the wrong GitHub
 Environment, or is workflow-only although its repository deploys to one.
+The update requires organization-wide `org:configure` and a current
+approving session that still has administrator access.
 Call `get_delivery_configuration` with `environment_id`. Show the person the
 target, its current mapping and the new one, and wait for their agreement. Then
 call `update_delivery_target_mapping` with that `expected_revision`. On a 409,
