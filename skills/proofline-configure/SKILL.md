@@ -124,7 +124,7 @@ Explain these settings separately. For each key, use its own `value`,
 - Verbosity (`strictness`) controls only how selective Proofline is about
   findings and how much impact they need to warrant reporting.
 - Max inline comments (`inline_comment_ceiling`) sets a hard maximum of
-  1 to 50 inline comments per review. Its default is 25.
+  5 to 50 inline comments per review. Its default is 25.
 - Active follow-up comment limit (`follow_up_inline_comment_limit`) counts
   active, unresolved follow-up threads from automatic reviews of later
   pushes. It ranges from 0 to 50 and defaults to 10.
